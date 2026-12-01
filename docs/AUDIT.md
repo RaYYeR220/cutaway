@@ -1,0 +1,46 @@
+# Security review
+
+Before the final deployment we reviewed our own contracts and relayer the way an outside auditor would. We swept the usual bug classes, then wrote a proof-of-concept test for every finding before fixing anything. Each PoC asserted the **secure** property, so it failed while the bug existed. After the fix, the same test passes and stays in the suite as a regression test (`contracts/test/audit/`).
+
+- **Scope:**
+  - `contracts/src`: CutawayVault, CutawayFactory, BreakRegistry, CutawayRouter, DrillKit, QorePrecompiles, the five signature families and the SLH-DSA-SHA2-128s verifier;
+  - the relayer in `services/relayer`.
+- **Before:** commit `890416b` gave 15 failing PoCs and 5 passing safety checks.
+- **After:** commits `458b01f` (relayer), `366eab2` (contracts) and `12ce236` (app, relayer, redeploy). All 145 tests and 4 invariants pass, and the contracts on QoreChain testnet are the fixed ones (`deployments/diana.json`).
+
+## Findings and fixes
+
+| ID | Severity | What was wrong | Fix | Regression test |
+|---|---|---|---|---|
+| F1 | High | One live key could veto any change that needs every group, without limit. All actions also shared one nonce, so a thief could burn it with a zero-amount withdrawal and void the owner's pre-signed rescue. | A normal change can be cancelled only by every live group. Each signed text carries its own id and is used up by its hash, so nothing the thief signs can void the owner's text. A zero-amount withdrawal of an asset without a limit needs every group. | `AuditF1SingleKeyLockout.t.sol` (3), `test_copiedIdCannotBlockTheOwner`, `test_preSignedRescueSurvivesThiefsWithdrawals` |
+| F2 | High | The MAIN module followed the account's on-chain ML-DSA key. A holder of the MAIN key could rotate the account key and lock the owner out. | The MAIN module pins `keccak256` of the owner's ML-DSA-87 public key. A signature carries the public key and must match the pin, so rotation changes nothing. `checkKey` binds a key only while it is the account's registered key with proof of possession. | `AuditF2RotationEviction.t.sol`, `test_onChainRotationDoesNotMovePinnedMainKey` |
+| F3 | Low | Losing one group (the QoreX key or the reserve sheet) left the policy and unlisted assets locked for good. | `proposeRecovery`: one live key queues a new policy, which waits `recoveryDelay` (at least the policy delay and one hour, at most 30 days). Any live key of a group that did not sign it can cancel it. | `AuditF3SingleGroupLoss.t.sol` (2), `test_recoveryAfterLostMainKey`, `test_reserveCancelsThiefsRecovery` |
+| F4 | Low | The factory accepted any signature family and indexed vaults by raw key bytes, so a stranger's vault could appear under "Your vaults". | The factory accepts only the families fixed at its deployment, checks every key with the family's `checkKey`, and indexes by `(family, key)`. | `AuditF4FactoryIndex.t.sol`, `test_familyNotAllowedIsRefused`, `test_keyTheFamilyRejectsIsRefused` |
+| F5 | Info | Anyone could apply a queued policy whose keys had all been cut away while it waited, which froze the vault. | `applyPolicy` reverts with `Frozen` when no key of the new policy is live. | `AuditF5ApplyPolicy.t.sol`, `test_applyRefusesPolicyWithNoLiveKey` |
+| F6 | Low | The precompile and bridge wrappers decoded with `abi.decode`, so a malformed reply reverted instead of returning "not verified". Through the registry's receipt mirror, that could block a proven break. | The replies are parsed by hand with bounds checks and a 16 KiB copy cap. Anything unexpected reads as "not usable" or `false`. The vault also wraps every family call in `try`. | `AuditF6PrecompileDecode.t.sol` (4), `AuditSafeChecks.t.sol` |
+| F7 | Low | The router was payable, so it could pass the relayer's QOR on to contracts strangers built. | `relay` is non-payable, and the router carries no value. | `AuditF7RouterDrill.t.sol`, `test_routerCarriesNoValue` |
+| F8 | Low | Anyone could set up the vaults of someone else's fresh drill. | Only the account that created a drill's registry can set up its vaults (`NotCreator`). | `test_BUG_F8_strangerHijacksSomeoneElsesFreshDrill`, `test_onlyTheCreatorSetsUpADrill` |
+| F9 | Info | The daily limit resets at UTC midnight, so one key can spend two days' limits within seconds. | Kept as designed and documented in the threat model. | `test_F9_limitRunsByUtcCalendarDay` |
+| F10 | Info | Copying someone's `createVault` call made the creator's own transaction revert and burn its gas. | `createVault` returns the existing vault when it is already deployed. | `test_BUG_F10_copiedCreateVaultMakesCreatorsTxRevert`, `test_existingVaultIsReturned` |
+| R1 | Medium | The relayer could be drained: failing requests went out with an 8–10M gas limit, the rate limit trusted a client-supplied header, and the window re-opened itself. | Every user call is estimated first and never broadcast if it would revert; the refusal reason is decoded and returned. The rate limit uses the address the platform appends. There is a cap of 20 drills an hour for everyone together, and a daily budget. | relayer, `services/relayer/src/server.ts` |
+
+## Checked and found safe
+
+- **Signed texts are unambiguous.** No withdraw, policy, recovery, cancel, create or claim signature is valid for another action, vault or chain (`testFuzz_SAFE_actionTextsAreDisjoint`). QoreX signatures are also bound to the `qorechain-msg-v1|<chain>|` domain.
+- **Clones are locked.** Each clone is initialised in the transaction that creates it, and the implementation contract is locked (`test_SAFE_initializeLocked`).
+- **No reentrancy.** Every state-changing vault function and every bounty path is `nonReentrant`. State is written before any transfer.
+- **The SLH-DSA-SHA2-128s verifier is correct and memory-safe.**
+  - Its parameters, hash functions and address layout follow FIPS 205, and every signature byte is bound.
+  - It writes only above the free memory pointer. When gas runs out it reverts; it never returns false for a valid signature.
+  - Tests: `test_SAFE_slhDoesNotTouchCallerMemoryAndIgnoresOverRead`, `testFuzz_SAFE_slhGasStarvationNeverReturnsFalseForValidSig`, `test_SAFE_slhDegenerateSignaturesReturnFalse`, plus the NIST ACVP and @noble/post-quantum suites.
+- **The Native SHA2-256s verifier cannot be swapped.** Governance instantiated it with no admin, and the bridge pins its code id. The EVM family accepts only a reply that is exactly 64 bytes, starts with the verifier's magic value and says `valid`.
+
+## Limits that remain after the fixes
+
+- **Recovery trades safety for liveness.** A thief holding one group can queue a recovery. It takes effect unless the owner's other group cancels it within the recovery delay. The app sets that delay to seven times the policy delay.
+- **Some recoveries cannot be cancelled.** One signed by both groups cannot be cancelled, since only the owner holds both. The group that signed a recovery cannot cancel it either, but the owner can replace it with a normal change.
+- **A recovery can outlive its signer.** If it was signed only by a group that is later cut away by a proven break, it still applies after the delay unless the other group cancels it. Blocking it at apply time would also block an owner who really lost the other group.
+- **The vault index only knows the keys present at creation.** A MAIN key added later by a policy change does not list the vault under `vaultsByKey`.
+- **MAIN signatures are 7,219 bytes,** because the public key travels with each one. That costs about 41k gas of calldata per signature, and in return `verify` makes no registry call.
+- **Drill registries are open.** Anyone can create a drill registry, and the router forwards calls to it. The caller pays the gas, and no value moves.
+- **No external audit.** This review is internal. Neither the Solidity nor the CosmWasm SLH-DSA verifier has had an external audit.

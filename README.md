@@ -6,7 +6,7 @@ In the drill on QoreChain testnet, three vaults hold the same money and an attac
 
 - Live app: **https://cutaway-blond.vercel.app** · run the drill: [/drill](https://cutaway-blond.vercel.app/drill) · live canaries: [/registry](https://cutaway-blond.vercel.app/registry)
 - Project page: https://build.qorechain.io/p/cutaway
-- Review in five minutes: [JUDGES.md](JUDGES.md) · every claim and its evidence: [docs/CLAIMS.md](docs/CLAIMS.md) · threat model: [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md)
+- Review in five minutes: [JUDGES.md](JUDGES.md) · every claim and its evidence: [docs/CLAIMS.md](docs/CLAIMS.md) · threat model: [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) · security review, 11 findings and their fixes: [docs/AUDIT.md](docs/AUDIT.md)
 
 ## Why now
 
@@ -154,7 +154,7 @@ Open source used and credited: `QDayVault` from QoreChain's Build Before Q-Day W
 - The EVM reserve is SLH-DSA-SHA2-128s (category 1) because the EVM has no SHA-512 precompile; the Native-lane reserve is SHA2-256s (category 5).
 - The SLH-DSA verifiers pass the NIST ACVP cases listed above but are not externally audited. Testnet only: QoreChain's PQC precompiles are not active on mainnet yet.
 
-Full threat model: [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
+Full threat model: [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md). Our security review, with a regression test for every finding: [docs/AUDIT.md](docs/AUDIT.md).
 
 ## License
 

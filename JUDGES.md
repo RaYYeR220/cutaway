@@ -37,4 +37,5 @@ Open **https://cutaway-blond.vercel.app/registry**. Each tile is read from the p
 ## Evidence index
 - Every public claim and its evidence tier: [docs/CLAIMS.md](docs/CLAIMS.md)
 - Threat model and what is not claimed: [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md)
+- Security review: 2 High, 1 Medium and 5 Low findings in our own code, each fixed and pinned by a test: [docs/AUDIT.md](docs/AUDIT.md)
 - Addresses: `deployments/diana.json` · recorded runs: `results/`
