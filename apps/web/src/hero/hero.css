@@ -1,0 +1,278 @@
+.hero {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+}
+.hero-rules {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(90deg, rgba(236, 235, 226, 0.026) 0 1px, transparent 1px 80px);
+  background-position: calc(50% + 40px) 0;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.55) 55%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.55) 55%, transparent 100%);
+}
+.hero-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+}
+.hero-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 46rem 24rem at 50% 30%, rgba(14, 15, 12, 0.78), rgba(14, 15, 12, 0.35) 60%, transparent 80%),
+    radial-gradient(ellipse 120% 90% at 50% 50%, transparent 60%, rgba(0, 0, 0, 0.45) 100%),
+    linear-gradient(180deg, transparent 82%, var(--ground) 100%);
+}
+.hero-copy {
+  position: relative;
+  z-index: 3;
+  text-align: center;
+  padding: calc(var(--nav-h) + clamp(40px, 6vh, 78px)) 24px 0;
+  pointer-events: none;
+}
+.hero-copy a,
+.hero-copy button {
+  pointer-events: auto;
+}
+.hero h1 {
+  font-weight: 500;
+  font-size: var(--t-display);
+  line-height: 0.96;
+  letter-spacing: var(--track-display);
+  text-wrap: initial;
+}
+.hero h1 .br {
+  display: block;
+}
+.hero-sub {
+  max-width: 44rem;
+  margin: 24px auto 0;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--muted);
+  text-wrap: balance;
+}
+.hero-ctas {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 30px;
+  flex-wrap: wrap;
+}
+.hero-ctas .btn.lg {
+  --h: 48px;
+  padding: 0 24px;
+}
+.hero-proof {
+  margin-top: 20px;
+  font-size: 13px;
+  color: var(--muted);
+  text-wrap: balance;
+}
+.hero-proof b {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* labels drawn by the scene (positions set per frame) */
+.hero-labels {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.lab {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 12.5px;
+  line-height: 1.38;
+  white-space: nowrap;
+  will-change: transform, opacity;
+  opacity: 0;
+  text-shadow: 0 0 12px rgba(14, 15, 12, 0.9);
+}
+.lab b {
+  display: block;
+  font-weight: 500;
+  color: var(--ink);
+}
+.lab span {
+  display: block;
+  color: var(--muted);
+}
+.lab .acc {
+  color: var(--accent);
+}
+.lab.r {
+  text-align: right;
+}
+.lab.c {
+  text-align: center;
+}
+.lab.cap b {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.lab.cap b::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px rgba(198, 240, 58, 0.6);
+}
+.lab.thief b {
+  color: #ffc2b8;
+}
+.hero-tip {
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  height: 28px;
+  padding: 0 11px;
+  display: flex;
+  align-items: center;
+  border-radius: var(--r-sm);
+  background: var(--ink);
+  color: var(--ground);
+  font-size: 12.5px;
+  font-weight: 500;
+  opacity: 0;
+  transition: opacity 0.18s;
+}
+.hero-tip.on {
+  opacity: 1;
+}
+.hero-corner {
+  position: absolute;
+  left: max(var(--gutter), calc((100vw - var(--container)) / 2));
+  bottom: 26px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.hero-netbtn {
+  position: absolute;
+  z-index: 5;
+  right: max(var(--gutter), calc((100vw - var(--container)) / 2));
+  bottom: 22px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--hair-2);
+  background: rgba(14, 15, 12, 0.6);
+  color: var(--ink);
+  font-weight: 500;
+  font-size: 12.5px;
+  transition: border-color var(--t-fast);
+}
+.hero-netbtn:hover {
+  border-color: var(--accent);
+}
+
+/* one entrance */
+.rv {
+  opacity: 0;
+  transform: translateY(14px);
+  animation:
+    rise 0.8s var(--ease) forwards,
+    reveal-failsafe 0s 3.5s forwards;
+}
+.d1 {
+  animation-delay: 0.06s, 3.5s;
+}
+.d2 {
+  animation-delay: 0.14s, 3.5s;
+}
+.d3 {
+  animation-delay: 0.22s, 3.5s;
+}
+.d4 {
+  animation-delay: 0.3s, 3.5s;
+}
+.fade {
+  opacity: 0;
+  animation:
+    fadein 0.9s var(--ease) 0.4s forwards,
+    reveal-failsafe 0s 3.5s forwards;
+}
+
+@media (max-width: 700px) {
+  .hero-copy {
+    padding: calc(var(--nav-h) + 28px) 16px 0;
+  }
+  .hero h1 .br {
+    display: inline;
+  }
+  .hero h1 {
+    font-size: clamp(40px, 11.4vw, 56px);
+    line-height: 0.98;
+  }
+  .hero-sub {
+    font-size: 15.5px;
+    margin-top: 16px;
+  }
+  .hero-ctas {
+    margin-top: 22px;
+  }
+  .hero-ctas .btn.lg {
+    --h: 46px;
+    padding: 0 20px;
+    font-size: 15px;
+  }
+  .hero-proof {
+    font-size: 12px;
+    line-height: 1.5;
+    max-width: 22rem;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .hero-corner {
+    left: 16px;
+    bottom: 18px;
+  }
+  .hero-corner .hint {
+    display: none;
+  }
+  .hero-netbtn {
+    right: 16px;
+    bottom: 15px;
+  }
+  .hero-vignette {
+    background:
+      radial-gradient(ellipse 30rem 26rem at 50% 24%, rgba(14, 15, 12, 0.8), transparent 75%),
+      linear-gradient(180deg, transparent 85%, var(--ground) 100%);
+  }
+  .lab {
+    font-size: 11.5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rv,
+  .fade {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  .hero-netbtn,
+  .hero-corner .hint {
+    display: none;
+  }
+}

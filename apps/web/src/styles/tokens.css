@@ -1,0 +1,120 @@
+/* Cutaway design tokens. One accent (lime = the hash reserve), ink = lattice, hollow 30% ink = cut away,
+   loss red only for an attacker and for money that left a vault. */
+
+@font-face {
+  font-family: "General Sans";
+  src: url("/fonts/GeneralSans-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "General Sans";
+  src: url("/fonts/GeneralSans-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "General Sans";
+  src: url("/fonts/GeneralSans-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/fonts/GeistMono-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  /* colour */
+  --ground: #0e0f0c;
+  --ground-rgb: 14, 15, 12;
+  --surface: #161812;
+  --surface-2: #1b1d16;
+  --surface-3: #22251c;
+  --ink: #ecebe2;
+  --ink-rgb: 236, 235, 226;
+  --ink-2: #cfcec4;
+  --muted: #9a9a8e;
+  --faint: #6c6c63;
+  --accent: #c6f03a;
+  --accent-rgb: 198, 240, 58;
+  --accent-tint: #e2ff8a;
+  --accent-deep: #7e9a1c;
+  --accent-wash: rgba(198, 240, 58, 0.07);
+  --accent-line: rgba(198, 240, 58, 0.32);
+  --loss: #ff6a55;
+  --loss-rgb: 255, 106, 85;
+  --loss-wash: rgba(255, 106, 85, 0.07);
+  --loss-line: rgba(255, 106, 85, 0.34);
+  --hair: rgba(236, 235, 226, 0.09);
+  --hair-2: rgba(236, 235, 226, 0.15);
+  --hair-3: rgba(236, 235, 226, 0.28);
+  --scrim: rgba(14, 15, 12, 0.72);
+
+  /* type */
+  --font: "General Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --t-display: clamp(44px, 7.25vw, 104px);
+  --t-h1: clamp(40px, 5.4vw, 72px);
+  --t-h2: clamp(32px, 4vw, 54px);
+  --t-h3: clamp(21px, 1.7vw, 25px);
+  --t-lead: clamp(17px, 1.35vw, 19px);
+  --t-body: 16px;
+  --t-small: 14px;
+  --t-micro: 12.5px;
+  --lh-tight: 0.98;
+  --lh-head: 1.08;
+  --lh-body: 1.55;
+  --track-display: -0.045em;
+  --track-head: -0.032em;
+  --track-tight: -0.012em;
+
+  /* space (4px base) */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-7: 32px;
+  --s-8: 48px;
+  --s-9: 64px;
+  --s-10: 96px;
+  --s-11: 128px;
+  --section: clamp(80px, 9vw, 136px);
+
+  /* layout */
+  --container: 1240px;
+  --narrow: 760px;
+  --gutter: clamp(16px, 4vw, 32px);
+  --nav-h: 68px;
+
+  /* radius (kurate scale: wide, named, never uniform) */
+  --r-xs: 6px;
+  --r-sm: 7px;
+  --r-md: 10px;
+  --r-lg: 12px;
+  --r-xl: 18px;
+  --r-card: 24px;
+  --r-hero: 40px;
+  --r-full: 999px;
+
+  /* motion */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+  --t-fast: 0.16s;
+  --t-med: 0.32s;
+}
+
+@media (max-width: 700px) {
+  :root {
+    --nav-h: 60px;
+  }
+}
