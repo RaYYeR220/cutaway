@@ -1,0 +1,15 @@
+{
+  "at": "2026-12-01T16:06:43.389Z",
+  "network": "qorechain-diana (EVM 9800)",
+  "note": "estimateGas of ISignatureFamily.verify called directly (includes calldata and call overhead)",
+  "ML-DSA-87 via pqcVerify (MlDsa87Family)": {
+    "verifies": true,
+    "tamperedVerifies": false,
+    "estimateGas": "312260"
+  },
+  "SLH-DSA-SHA2-128s in Solidity (SlhDsaSha2_128sFamily)": {
+    "verifies": true,
+    "tamperedVerifies": false,
+    "estimateGas": "845849"
+  }
+}
