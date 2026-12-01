@@ -23,10 +23,11 @@ import { AccessType } from "cosmjs-types/cosmwasm/wasm/v1/types";
 import { MsgResetCircuitBreaker, MsgTripCircuitBreaker } from "cosmjs-types/cosmos/circuit/v1/tx";
 import { msg } from "@qorechain/sdk";
 import { encodeCrossvmUpdateParams } from "./crossvm-params.ts";
+import { instantiate2Address, VERIFIER_LABEL } from "./verifier.ts";
 import { DIANA, accountFromMnemonic, balanceUqor, restGet, sendNative } from "@cutaway/sdk/qore";
 
 const WASM = process.env.CUTAWAY_VERIFIER_WASM ?? "../native/artifacts/cutaway_slh_verifier.wasm";
-const LABEL = "cutaway-slh-verifier-v1";
+const LABEL = VERIFIER_LABEL;
 const SALT = toUtf8(LABEL);
 const STORE_CODE = "/cosmwasm.wasm.v1.MsgStoreCode";
 
@@ -37,26 +38,6 @@ const forcedCodeId = (() => {
   const i = process.argv.indexOf("--code-id");
   return i > 0 ? BigInt(process.argv[i + 1]) : undefined;
 })();
-
-/** wasmd MsgInstantiateContract2 address (fix_msg = false): Module("wasm", lp(checksum) lp(creator) lp(salt) lp("")). */
-function instantiate2Address(checksum: Uint8Array, creator: string, salt: Uint8Array, prefix: string): string {
-  const u64 = (n: number) => {
-    const b = Buffer.alloc(8);
-    b.writeBigUInt64BE(BigInt(n));
-    return b;
-  };
-  const creatorData = fromBech32(creator).data;
-  const key = Buffer.concat([
-    Buffer.from("wasm"), Buffer.from([0]),
-    u64(checksum.length), Buffer.from(checksum),
-    u64(creatorData.length), Buffer.from(creatorData),
-    u64(salt.length), Buffer.from(salt),
-    u64(0),
-  ]);
-  const typeHash = createHash("sha256").update("module").digest();
-  const data = createHash("sha256").update(Buffer.concat([typeHash, key])).digest();
-  return toBech32(prefix, data);
-}
 
 async function govAuthority(): Promise<string> {
   const r = await restGet<any>("/cosmos/auth/v1beta1/module_accounts/gov");

@@ -21,6 +21,8 @@ contract CutawayFactory {
 
     mapping(bytes32 keyHash => address[]) private _vaultsByKey;
     address[] private _allVaults;
+    /// @notice True for every vault this factory created.
+    mapping(address => bool) public isVault;
 
     event VaultCreated(address indexed vault, address indexed registry, bytes32 indexed policyHash, uint256 modules);
 
@@ -91,6 +93,7 @@ contract CutawayFactory {
             _vaultsByKey[keccak256(policy.modules[i].key)].push(vault);
         }
         _allVaults.push(vault);
+        isVault[vault] = true;
         emit VaultCreated(vault, address(registry), keccak256(abi.encode(policy)), n);
     }
 
