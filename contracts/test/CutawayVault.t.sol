@@ -324,7 +324,8 @@ contract CutawayVaultTest is CutawayBase {
         vm.warp(block.timestamp + 1 days);
         vault.applyPolicy(p);
         assertEq(vault.modules().length, 2);
-        assertEq(vault.mode(), 1);
+        assertEq(uint8(vault.modules()[0].group), uint8(CutawayVault.Group.RESERVE));
+        assertEq(vault.mode(), 0, "only the reserve group is configured now");
     }
 
     function test_initializeOnlyOnce() public {
