@@ -1,0 +1,13 @@
+{
+  "name": "cutaway-contract-tools",
+  "private": true,
+  "description": "Helpers that produce the test vectors under contracts/test/vectors",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "gen:slh": "node gen-slh-vectors.mjs ../test/vectors/slh-dsa-sha2-128s-noble.json"
+  },
+  "dependencies": {
+    "@noble/post-quantum": "0.7.1"
+  }
+}
