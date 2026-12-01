@@ -135,7 +135,13 @@ export function send(ctx: Ctx, to: Hex, data: Hex, opts: { value?: bigint; gas?:
       const est = await pub.estimateGas({ account: ctx.wallet.account!, to, data, value: opts.value });
       gas = (est * 13n) / 10n + 20_000n;
     } catch (e: any) {
-      reason = decodeReason(e);
+      // estimateGas errors carry no revert data on this node; eth_call does.
+      try {
+        await pub.call({ account: ctx.wallet.account!, to, data, value: opts.value });
+      } catch (callErr: any) {
+        reason = decodeReason(callErr);
+      }
+      reason ??= decodeReason(e);
       gas = opts.gas ?? 800_000n; // the call reverts: enough gas to reach the refusal, no more
     }
     const hash = await ctx.wallet.sendTransaction({
