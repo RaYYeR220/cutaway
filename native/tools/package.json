@@ -1,0 +1,18 @@
+{
+  "name": "cutaway-native-tools",
+  "private": true,
+  "description": "Test vector tooling for the Cutaway SLH-DSA verifier",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "gen-vectors": "node gen-vectors.mjs",
+    "filter-acvp": "node filter-acvp.mjs"
+  },
+  "dependencies": {
+    "@noble/hashes": "2.4.0",
+    "@noble/post-quantum": "0.7.1"
+  }
+}

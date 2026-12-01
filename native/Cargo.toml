@@ -1,0 +1,33 @@
+[workspace]
+members = ["slh-verifier"]
+exclude = ["vendor", "tools"]
+resolver = "2"
+
+[workspace.package]
+edition = "2021"
+# The reproducible build uses cosmwasm/optimizer:0.16.1, which ships Rust 1.81.
+rust-version = "1.81"
+license = "MIT"
+
+[profile.release]
+opt-level = 3
+debug = false
+rpath = false
+lto = true
+debug-assertions = false
+codegen-units = 1
+panic = "abort"
+incremental = false
+overflow-checks = true
+
+# Tests run hundreds of SLH-DSA verifications; optimise the hashing crates
+# even in debug builds so `cargo test` stays fast.
+[profile.dev.package."*"]
+opt-level = 3
+
+# slh-dsa 0.1.0 with one manifest change: it asks for `signature` 2.3.0-pre,
+# while cosmwasm-std's native crypto (k256 -> ecdsa 0.16) needs `signature`
+# below 2.3, and Cargo allows only one 2.x. slh-dsa only uses traits that
+# `signature` 2.2 already has. Sources are untouched; see slh-verifier/BUILD.md.
+[patch.crates-io]
+slh-dsa = { path = "vendor/slh-dsa" }

@@ -1,0 +1,16 @@
+[package]
+name = "vm-check"
+version = "0.1.0"
+description = "Runs the optimized verifier wasm in cosmwasm-vm against the test vectors and reports gas"
+edition = "2021"
+license = "MIT"
+publish = false
+
+# Standalone: not part of the contract workspace. cosmwasm-vm 2.3.5 is the VM
+# release behind wasmvm v2.3.5, which qorechain-diana runs; it needs Rust 1.95.
+[workspace]
+
+[dependencies]
+cosmwasm-vm = "=2.3.5"
+cosmwasm-std = "=2.3.5"
+serde_json = "1"

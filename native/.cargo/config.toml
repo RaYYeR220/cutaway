@@ -1,0 +1,9 @@
+[alias]
+# Plain (unoptimized) wasm build for quick size checks. The artifact that goes
+# on chain comes from the optimizer image; see slh-verifier/BUILD.md.
+wasm = "build --release --lib --target wasm32-unknown-unknown -p cutaway-slh-verifier"
+
+[resolver]
+# Keep `cargo update` on dependency versions that still build with the
+# workspace rust-version (1.81, the optimizer toolchain).
+incompatible-rust-versions = "fallback"

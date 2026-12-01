@@ -8,8 +8,9 @@ import {Base64} from "@openzeppelin/contracts/utils/Base64.sol";
 /// @title SlhDsaNativeFamily
 /// @notice SLH-DSA (FIPS 205, hash-based) checked by the Cutaway verifier contract on QoreChain's
 ///         Native (CosmWasm) lane, reached atomically through the cross-VM bridge.
-/// @dev The Native lane runs SHA-512 natively, so the larger parameter sets that are impractical in
-///      the EVM (SHA2-192s/256s, NIST categories 3 and 5) cost little there. The verifier answers with
+/// @dev The larger parameter sets need SHA-512, which has no EVM precompile, so they are impractical
+///      in Solidity; in the Native lane's wasm a SHA2-256s check costs about 125k gas (category 5),
+///      against about 686k for SHA2-128s in the EVM (category 1). The verifier answers with
 ///      abi.encode(bytes32 MAGIC, bool valid); anything else counts as "not verified".
 contract SlhDsaNativeFamily is ISignatureFamily {
     /// @notice Native verifier contract (qor1… address) on the bridge allowlist.
