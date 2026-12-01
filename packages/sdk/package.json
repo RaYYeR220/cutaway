@@ -1,0 +1,35 @@
+{
+  "name": "@cutaway/sdk",
+  "version": "0.1.0",
+  "description": "Client library for Cutaway vaults on QoreChain: reserve keys, canary keys, signing and contract clients.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./qore": "./src/qore.ts",
+    "./keys": "./src/keys.ts"
+  },
+  "scripts": {
+    "test": "node --import tsx --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@noble/curves": "^2.0.1",
+    "@noble/hashes": "^2.0.1",
+    "@noble/post-quantum": "^0.7.1",
+    "@qorechain/evm": "^0.14.0",
+    "@qorechain/pqc": "^0.2.3",
+    "@qorechain/qoresign": "^0.2.0",
+    "@qorechain/sdk": "^0.14.0",
+    "@scure/bip39": "^2.0.1",
+    "viem": "^2.40.0",
+    "@cosmjs/stargate": "^0.39.0",
+    "@cosmjs/proto-signing": "^0.39.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0"
+  }
+}

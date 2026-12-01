@@ -1,0 +1,22 @@
+{
+  "name": "cutaway",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "services/*",
+    "apps/*",
+    "scripts"
+  ],
+  "scripts": {
+    "test:contracts": "cd contracts && forge test",
+    "test:native": "cd native && cargo test",
+    "test:sdk": "npm --workspace @cutaway/sdk test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "overrides": {
+    "@scure/base@^2.0.0": "2.2.0"
+  }
+}

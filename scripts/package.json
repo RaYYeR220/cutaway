@@ -1,0 +1,26 @@
+{
+  "name": "@cutaway/scripts",
+  "private": true,
+  "type": "module",
+  "description": "Deployment, governance and drill scripts for Cutaway on the QoreChain testnet.",
+  "scripts": {
+    "nums": "tsx src/nums.ts",
+    "accounts": "tsx src/accounts.ts",
+    "propose-verifier": "tsx src/propose-verifier.ts",
+    "deploy": "tsx src/deploy.ts",
+    "drill": "tsx src/drill.ts",
+    "test": "node --import tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@cutaway/sdk": "*",
+    "@cosmjs/cosmwasm-stargate": "^0.39.0",
+    "@cosmjs/encoding": "^0.39.0",
+    "cosmjs-types": "^0.11.0",
+    "viem": "^2.40.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0"
+  }
+}
