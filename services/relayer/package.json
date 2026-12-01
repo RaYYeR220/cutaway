@@ -1,0 +1,24 @@
+{
+  "name": "@cutaway/relayer",
+  "private": true,
+  "type": "module",
+  "description": "Relays signed Cutaway actions through a scoped EVM window and runs the on-chain lattice-break drill.",
+  "scripts": {
+    "start": "tsx src/server.ts",
+    "drill": "tsx src/cli-drill.ts"
+  },
+  "dependencies": {
+    "@cutaway/sdk": "*",
+    "@hono/node-server": "^1.14.0",
+    "@noble/post-quantum": "^0.7.1",
+    "@noble/curves": "^2.0.1",
+    "@noble/hashes": "^2.0.1",
+    "hono": "^4.7.0",
+    "viem": "^2.40.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0"
+  }
+}
