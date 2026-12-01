@@ -1,0 +1,36 @@
+{
+  "tests": {
+    "solidity": { "tests": 94, "invariants": 3, "invariantCallsEach": 4096 },
+    "native": { "tests": 27 },
+    "sdk": { "tests": 4 },
+    "scripts": { "tests": 2 }
+  },
+  "vectors": {
+    "acvpSolidity128s": { "cases": 28, "passed": 28 },
+    "acvpNative": { "cases": 93, "passed": 93 },
+    "nobleNative": { "valid": 48, "derived": 156 }
+  },
+  "gas": {
+    "slh128sEvmVerifyAvg": 685758,
+    "slh128sEvmVerifyMin": 664958,
+    "slh128sEvmVerifyMax": 729011,
+    "slh128sSha256CallsPerVerify": 2190,
+    "slh128sNativeExec": 89000,
+    "slh256sNativeExec": 125000,
+    "mlDsa87PqcVerifyTypical": 90000
+  },
+  "sizes": {
+    "mlDsa87PublicKey": 2592,
+    "mlDsa87Signature": 4627,
+    "slh128sPublicKey": 32,
+    "slh128sSignature": 7856,
+    "slh256sPublicKey": 64,
+    "slh256sSignature": 29792
+  },
+  "nativeVerifier": {
+    "wasmSha256": "85aaff6e39d068d2c06422d0b20e4d792c18f626c3e887f75dc4e4f2df614551",
+    "wasmBytes": 349099,
+    "paramSets": 12
+  },
+  "onchain": null
+}
