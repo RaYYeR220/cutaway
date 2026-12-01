@@ -145,7 +145,7 @@ async function main(): Promise<void> {
   for (const r of reasoning) console.log(`            ${r}`);
   console.log(`expedited:  ${expedited}  deposit ${JSON.stringify(minDeposit)}  voting ends ~${votingEnd.toISOString()}`);
   if (dryRun) return;
-  const res = await sendNative(proposer, [proposal], { gas: 8_000_000 });
+  const res = await sendNative(proposer, [proposal], { gas: 25_000_000 });
   console.log(`submitted:  ${res.hash} at height ${res.height}`);
   console.log("Next: post the proposal number in the QoreChain Discord #builders so validators vote.");
 }

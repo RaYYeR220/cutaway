@@ -1,0 +1,64 @@
+{
+  "network": {
+    "chainId": "qorechain-diana",
+    "evmChainId": 9800
+  },
+  "deployer": "0xC50b3585a53008D57cD734406BAca4C101413f96",
+  "nativeVerifier": "qor1sv5yyarvh4jrc9vgfkssghrlknu0s4xuvxyn2u9jv78fpzsjtmysu0frle",
+  "contracts": {
+    "MlDsa87Family": {
+      "address": "0x876f73e4c1b2a41530497531e34dcbeb5fa952ef",
+      "tx": "0x7df52774bb42f1c20e03863ebf788f6ef5f43a3967e2ccd0de121503f6d75d6d",
+      "gasUsed": "317585",
+      "block": "11096071"
+    },
+    "MlDsa87AccountFamily": {
+      "address": "0xd48727920d1673e10687a1ba5ecc39f97ad66071",
+      "tx": "0xf36105de2e86c737dee24c32bbb9d45f9a4daef438ea365ba09174a7ded9b297",
+      "gasUsed": "678008",
+      "block": "11096072"
+    },
+    "Secp256k1Family": {
+      "address": "0x8813113497806d5d0e81b3962349e842762feffd",
+      "tx": "0x473e295c4c30accc79e2e6b75538be740b99b875a111905a344d3b99d368e238",
+      "gasUsed": "318185",
+      "block": "11096074"
+    },
+    "SlhDsaSha2_128sFamily": {
+      "address": "0xbd15d908c21bdd9ba32b5eac1c7a7a6901cb6b06",
+      "tx": "0x2562b04269d7c12d3c70bfe0b230282e38344c14c9d7d99fef3f5fb023b42e2b",
+      "gasUsed": "568237",
+      "block": "11096075"
+    },
+    "SlhDsaSha2_256sNativeFamily": {
+      "address": "0x097fe6ea25fadcb44608b29b38b6ac82eb63a067",
+      "tx": "0x6dab0fb1f2d5d442e8d836a35de28083ec37214febef6724aacb3d6401d55f0f",
+      "gasUsed": "874019",
+      "block": "11096076"
+    },
+    "BreakRegistry": {
+      "address": "0x901800fa465b946bcaedaeedd7fc73aca058fb4e",
+      "tx": "0x3e4fca8a46041ebf7e4fd7df09865e7dea26d1702a028b0f002bf0258a115ed5",
+      "gasUsed": "4275338",
+      "block": "11096077"
+    },
+    "CutawayFactory": {
+      "address": "0x9ca795ac08cc55483cdec96c628932f0fa29108b",
+      "tx": "0x07d6f6d236b7ad68c356ffb904339426a11f96e9e36fd97fcc95326b7ef15566",
+      "gasUsed": "3723137",
+      "block": "11096078"
+    },
+    "DrillKit": {
+      "address": "0xfaa2b58dd6b7a52193eaea64fd6d4da2b1972efa",
+      "tx": "0x6dad44126f2386daac8c2e2dc300cbfc2447387a8d361a1a2b10cea9fbb14e71",
+      "gasUsed": "3209904",
+      "block": "11096079"
+    },
+    "CutawayRouter": {
+      "address": "0x50702dafaee9b173aa6c005924c0560f4f414417",
+      "tx": "0x3f6e06722196006ffd5fddaa1ea2becb9bed52bcc97ae05ef0e5fa96d20bf82d",
+      "gasUsed": "382752",
+      "block": "11096080"
+    }
+  }
+}

@@ -8,11 +8,12 @@ import {
   deriveUnifiedAccount,
   openEvmWindowMsg,
   pqcSign,
+  qorechainRegistry,
   signProofOfPossession,
   type UnifiedAccount,
 } from "@qorechain/sdk";
 import { StargateClient } from "@cosmjs/stargate";
-import type { EncodeObject } from "@cosmjs/proto-signing";
+import type { EncodeObject, GeneratedType } from "@cosmjs/proto-signing";
 
 export const DIANA = {
   chainId: "qorechain-diana",
@@ -71,10 +72,19 @@ export interface NativeTxResult {
 export async function sendNative(
   account: Account,
   messages: readonly EncodeObject[],
-  opts: { gas?: number; classical?: boolean; memo?: string } = {},
+  opts: { gas?: number; classical?: boolean; memo?: string; extraTypes?: [string, GeneratedType][] } = {},
 ): Promise<NativeTxResult> {
   const gas = opts.gas ?? 800_000;
-  const signer = new EthNativeSigner(account, { rest: DIANA.rest, signMode: opts.classical ? "classical" : "hybrid" });
+  let registry;
+  if (opts.extraTypes?.length) {
+    registry = qorechainRegistry();
+    for (const [url, t] of opts.extraTypes) registry.register(url, t);
+  }
+  const signer = new EthNativeSigner(account, {
+    rest: DIANA.rest,
+    signMode: opts.classical ? "classical" : "hybrid",
+    ...(registry ? { registry } : {}),
+  });
   const { accountNumber, sequence } = await accountSequence(account.cosmos);
   const res = await signer.signAndBroadcast(await getTransport(), {
     chainId: DIANA.chainId,
