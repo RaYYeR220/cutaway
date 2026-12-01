@@ -23,6 +23,10 @@ contract Secp256k1Family is ISignatureFamily {
         return "curve";
     }
 
+    function checkKey(bytes calldata key) external pure returns (bool) {
+        return key.length == 20 && bytes20(key) != bytes20(0);
+    }
+
     function verify(bytes calldata key, bytes calldata message, bytes calldata sig) external pure returns (bool) {
         if (key.length != 20 || sig.length != 65) return false;
         (address recovered, ECDSA.RecoverError err,) = ECDSA.tryRecover(keccak256(message), sig);

@@ -46,6 +46,10 @@ contract SlhDsaNativeFamily is ISignatureFamily {
         return "hash";
     }
 
+    function checkKey(bytes calldata key) external view returns (bool) {
+        return key.length == pkLength;
+    }
+
     /// @notice The JSON message the Native verifier receives for a check.
     function payloadFor(bytes calldata key, bytes calldata message, bytes calldata sig) public view returns (bytes memory) {
         return abi.encodePacked(

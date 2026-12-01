@@ -29,6 +29,10 @@ contract ToySlh128Family is ISignatureFamily {
         return "hash";
     }
 
+    function checkKey(bytes calldata key) external pure returns (bool) {
+        return key.length == 32;
+    }
+
     function verify(bytes calldata key, bytes calldata message, bytes calldata sig) external pure returns (bool) {
         if (key.length != 32 || sig.length != 7856) return false;
         return ToySig.isValidSlh(key, message, sig);
@@ -50,6 +54,7 @@ contract TestToken is ERC20 {
 abstract contract CutawayBase is Test {
     string internal constant NATIVE_VERIFIER = "qor1slhverifier";
     string internal constant RECEIPTS = "qor1receipts";
+    bytes internal constant QOREX_PREFIX = "qorechain-msg-v1|qorechain-diana|";
 
     MockPqcKeyStatus internal keyStatus;
     MockCrossVmBridge internal bridge;
@@ -71,6 +76,8 @@ abstract contract CutawayBase is Test {
 
     address internal owner = makeAddr("owner");
     bytes internal ownerMlPk;
+    /// The owner's MAIN module key: account || keccak256(pubkey).
+    bytes internal ownerMainKey;
     bytes internal reserve256Pk;
     bytes internal reserve128Pk;
 
@@ -80,6 +87,10 @@ abstract contract CutawayBase is Test {
     bytes internal canarySlh128;
     uint256 internal canarySecpSk = 0xC0FFEE;
     address internal canarySecpAddr;
+
+    /// Toy ML-DSA public keys by hash, so a pinned MAIN key can be signed for.
+    mapping(bytes32 => bytes) internal toyMlKeys;
+    uint256 private _idCounter;
 
     function setUp() public virtual {
         vm.etch(QorePrecompiles.PQC_VERIFY, address(new MockPqcVerify()).code);
@@ -100,9 +111,9 @@ abstract contract CutawayBase is Test {
         ALG_SLH128 = slh128.algorithm();
 
         ownerMlPk = _bytes("owner-ml-dsa", 2592);
+        ownerMainKey = _registerAccountKey(owner, ownerMlPk);
         reserve256Pk = _bytes("reserve-256", 64);
         reserve128Pk = _bytes("reserve-128", 32);
-        keyStatus.set(owner, true, 1, ownerMlPk, true);
 
         canaryMl = _bytes("Cutaway canary ML-DSA-87 v1", 2592);
         canarySlh256 = _bytes("Cutaway canary SLH-DSA-SHA2-256s v1", 64);
@@ -115,11 +126,19 @@ abstract contract CutawayBase is Test {
         specs[2] = BreakRegistry.CanarySpec(slh256, canarySlh256, "SHAKE-256 test seed");
         specs[3] = BreakRegistry.CanarySpec(slh128, canarySlh128, "SHAKE-256 test seed");
         registry = new BreakRegistry(specs, false, RECEIPTS);
-        factory = new CutawayFactory(IBreakRegistry(address(registry)));
+        factory = new CutawayFactory(IBreakRegistry(address(registry)), _vaultFamilies());
         fusd = new TestToken();
     }
 
     // ------------------------------------------------------------ helpers
+
+    /// The families vault keys may use: the QoreX account key and the two hash-based reserves.
+    function _vaultFamilies() internal view returns (ISignatureFamily[] memory f) {
+        f = new ISignatureFamily[](3);
+        f[0] = mlAccount;
+        f[1] = slh256;
+        f[2] = slh128;
+    }
 
     function _bytes(string memory seed, uint256 len) internal pure returns (bytes memory out) {
         out = new bytes(len);
@@ -131,9 +150,26 @@ abstract contract CutawayBase is Test {
         }
     }
 
+    /// MAIN module key for `account` pinned to `pk`.
+    function _mainKey(address account, bytes memory pk) internal pure returns (bytes memory) {
+        return abi.encodePacked(account, keccak256(pk));
+    }
+
+    /// Registers `pk` as the account's proven ML-DSA-87 key on chain and returns its MAIN module key.
+    function _registerAccountKey(address account, bytes memory pk) internal returns (bytes memory) {
+        keyStatus.set(account, true, 1, pk, true);
+        toyMlKeys[keccak256(pk)] = pk;
+        return _mainKey(account, pk);
+    }
+
+    /// A fresh id for a signed action.
+    function _id() internal returns (bytes32) {
+        return keccak256(abi.encodePacked("test id", ++_idCounter));
+    }
+
     function _defaultPolicy() internal view returns (CutawayVault.Policy memory p) {
         p.modules = new CutawayVault.Module[](3);
-        p.modules[0] = CutawayVault.Module(mlAccount, CutawayVault.Group.MAIN, abi.encodePacked(owner));
+        p.modules[0] = CutawayVault.Module(mlAccount, CutawayVault.Group.MAIN, ownerMainKey);
         p.modules[1] = CutawayVault.Module(slh256, CutawayVault.Group.RESERVE, reserve256Pk);
         p.modules[2] = CutawayVault.Module(slh128, CutawayVault.Group.RESERVE, reserve128Pk);
         p.assets = new address[](2);
@@ -143,6 +179,7 @@ abstract contract CutawayBase is Test {
         p.dailyLimits[0] = 1 ether;
         p.dailyLimits[1] = 100e6;
         p.policyDelay = 1 days;
+        p.recoveryDelay = 7 days;
     }
 
     /// QoreX signArbitrary over `message` by the owner's account key.
@@ -150,9 +187,10 @@ abstract contract CutawayBase is Test {
         return _signMainWith(ownerMlPk, message);
     }
 
-    /// Computed locally (no external call) so it is safe inside vm.expectRevert argument lists.
+    /// Account-family signature: the public key followed by the ML-DSA-87 signature over the QoreX
+    /// text. Computed locally (no external call) so it is safe inside vm.expectRevert argument lists.
     function _signMainWith(bytes memory pk, bytes memory message) internal pure returns (bytes memory) {
-        return ToySig.mlDsa(pk, bytes.concat("qorechain-msg-v1|qorechain-diana|", message));
+        return bytes.concat(pk, ToySig.mlDsa(pk, bytes.concat(QOREX_PREFIX, message)));
     }
 
     /// Reserve SLH-DSA-SHA2-256s signature; registers the Native verifier's answer with the bridge mock.
@@ -186,10 +224,16 @@ abstract contract CutawayBase is Test {
         vault = CutawayVault(payable(factory.createVault(registry, p, salt, sigs)));
     }
 
+    /// Signs `message` with the key of module `m` (every key of the test owner is known here).
     function _signFor(CutawayVault.Module memory m, bytes memory message) internal returns (bytes memory) {
         if (address(m.family) == address(mlAccount)) {
-            address acct = address(bytes20(m.key));
-            (,, bytes memory pk,) = _status(acct);
+            bytes memory key = m.key;
+            bytes32 pinned;
+            assembly {
+                pinned := mload(add(key, 52))
+            }
+            bytes memory pk = toyMlKeys[pinned];
+            require(pk.length != 0, "unknown ML-DSA key");
             return _signMainWith(pk, message);
         }
         if (address(m.family) == address(slh256)) {
@@ -199,6 +243,14 @@ abstract contract CutawayBase is Test {
         }
         if (address(m.family) == address(slh128)) return ToySig.slh(m.key, message, 7856);
         revert("no signer for family");
+    }
+
+    /// Possession signatures by every key of `p` over `message`.
+    function _newSigs(CutawayVault.Policy memory p, bytes memory message) internal returns (bytes[] memory s) {
+        s = new bytes[](p.modules.length);
+        for (uint256 i; i < p.modules.length; ++i) {
+            s[i] = _signFor(p.modules[i], message);
+        }
     }
 
     function _status(address a) internal returns (bool, uint8, bytes memory, bool) {

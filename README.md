@@ -17,10 +17,10 @@ In the drill on QoreChain testnet, three vaults hold the same money and an attac
 ## How it works
 
 **Hold.** A vault has two groups of keys.
-- MAIN: your QoreX account's ML-DSA-87 key. The vault reads it live from the chain (`pqcKeyStatus`, registered with proof of possession) and checks every signature with `pqcVerify`.
+- MAIN: your QoreX account's ML-DSA-87 key. The vault pins the hash of the key when it is bound (it must be registered on chain with proof of possession, read with `pqcKeyStatus`) and checks every signature against that key with `pqcVerify`, so rotating the account key on chain changes nothing in the vault.
 - RESERVE: two SLH-DSA keys (FIPS 205, hash-based) derived from a 24-word phrase you write down. SLH-DSA-SHA2-128s is verified inside the EVM; SLH-DSA-SHA2-256s (NIST category 5) is verified by a CosmWasm contract on QoreChain's Native lane, reached atomically through the cross-VM bridge.
 
-**Rules.** Up to a daily limit, one valid signature from any live key moves money. Above it, and for every policy change, each live group must sign. Policy changes wait out a delay, and any one live key can cancel a queued change.
+**Rules.** Up to a daily limit, one valid signature from any live key moves money. Above it, and for every policy change, each live group must sign. Policy changes wait out a delay, and only every live group together can cancel one. If you lose one group, the other queues a recovery on a single key; it waits a longer delay, and a key of the group that did not sign it can cancel it.
 
 **Prove.** The Break Registry holds one public canary key per algorithm (ML-DSA-87, SLH-DSA-SHA2-128s, SLH-DSA-SHA2-256s, ECDSA secp256k1). Each key is expanded from a published phrase, so nobody holds it; for ML-DSA-87 a random public key almost surely has no secret at all, and a valid signature for it is exactly the problem ML-DSA's security rests on, judged by the chain's own `pqcVerify`. Each canary carries a bounty. The registry has no owner.
 

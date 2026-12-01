@@ -22,6 +22,10 @@ contract MlDsa87Family is ISignatureFamily {
         return "lattice";
     }
 
+    function checkKey(bytes calldata key) external pure returns (bool) {
+        return key.length == QorePrecompiles.ML_DSA_87_PK_LEN;
+    }
+
     function verify(bytes calldata key, bytes calldata message, bytes calldata sig) external view returns (bool) {
         return QorePrecompiles.mlDsaVerify(key, sig, message);
     }

@@ -23,6 +23,10 @@ contract SlhDsaSha2_128sFamily is ISignatureFamily {
         return "hash";
     }
 
+    function checkKey(bytes calldata key) external pure returns (bool) {
+        return key.length == 32;
+    }
+
     function verify(bytes calldata key, bytes calldata message, bytes calldata sig) external view returns (bool) {
         return SlhDsaSha2_128s.verify(key, message, sig);
     }

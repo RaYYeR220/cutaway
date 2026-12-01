@@ -50,10 +50,11 @@ contract LatticeBreakDrillTest is CutawayBase {
     }
 
     function _attackCutaway(CutawayVault v, uint256 amount) internal returns (bool) {
-        bytes memory m = v.withdrawMessage(address(0), attacker, amount, v.nonce(), deadline);
+        bytes32 id = _id();
+        bytes memory m = v.withdrawMessage(address(0), attacker, amount, id, deadline);
         bytes[] memory sigs = new bytes[](v.modules().length);
         sigs[0] = _signMain(m);
-        try v.withdraw(address(0), attacker, amount, deadline, sigs) {
+        try v.withdraw(address(0), attacker, amount, deadline, id, sigs) {
             return true;
         } catch {
             return false;
@@ -89,10 +90,11 @@ contract LatticeBreakDrillTest is CutawayBase {
         assertEq(c.mode(), 1);
 
         // The owner moves C to safety with the hash-based reserve alone.
-        bytes memory m = c.withdrawMessage(address(0), rescue, 10 ether, c.nonce(), deadline);
+        bytes32 id = _id();
+        bytes memory m = c.withdrawMessage(address(0), rescue, 10 ether, id, deadline);
         bytes[] memory sigs = new bytes[](3);
         sigs[1] = _signReserve256(m);
-        c.withdraw(address(0), rescue, 10 ether, deadline, sigs);
+        c.withdraw(address(0), rescue, 10 ether, deadline, id, sigs);
 
         assertEq(attacker.balance, 10 ether, "attacker kept only A");
         assertEq(rescue.balance, 10 ether, "owner recovered all of C");

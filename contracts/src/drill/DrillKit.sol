@@ -15,7 +15,8 @@ import {QDayVault} from "./QDayVault.sol";
 ///           B. a Cutaway vault with only the ML-DSA-87 key (canary-aware, no reserve).
 ///           C. a Cutaway vault with the ML-DSA-87 key and hash-based reserve keys.
 /// @dev Drill registries are marked isDrill, and their keys are known to the demo service by
-///      design. Nothing here touches the public registry.
+///      design. Nothing here touches the public registry. Only the account that created a drill's
+///      registry can set up its vaults.
 contract DrillKit {
     struct Drill {
         BreakRegistry registry;
@@ -29,12 +30,15 @@ contract DrillKit {
     string public nativeMirror;
     Drill[] private _drills;
     mapping(address => bool) public isDrillContract;
+    /// @notice Account that created each drill's registry, the only one allowed to set up its vaults.
+    mapping(uint256 id => address) public drillCreator;
 
     event DrillRegistryCreated(uint256 indexed id, address registry);
     event DrillVaultsCreated(uint256 indexed id, address control, address mainOnly, address cutaway, uint256 eachAmount);
 
     error UnknownDrill(uint256 id);
     error AlreadySetUp(uint256 id);
+    error NotCreator();
     error FundingFailed();
 
     constructor(CutawayFactory factory_, string memory nativeMirror_) {
@@ -57,13 +61,15 @@ contract DrillKit {
         id = _drills.length;
         _drills.push();
         _drills[id].registry = r;
+        drillCreator[id] = msg.sender;
         isDrillContract[address(r)] = true;
         emit DrillRegistryCreated(id, address(r));
         return (id, address(r));
     }
 
     /// @notice Step 2: the three vaults, each funded with msg.value / 3. The Cutaway vaults are
-    ///         created through the factory, so every key proves possession as usual.
+    ///         created through the factory, so every key proves possession as usual. Only the
+    ///         creator of step 1 can run it.
     function newVaults(
         uint256 id,
         address owner,
@@ -74,6 +80,7 @@ contract DrillKit {
         bytes32 salt
     ) external payable {
         if (id >= _drills.length) revert UnknownDrill(id);
+        if (msg.sender != drillCreator[id]) revert NotCreator();
         Drill storage d = _drills[id];
         if (address(d.control) != address(0)) revert AlreadySetUp(id);
         uint256 each = msg.value / 3;

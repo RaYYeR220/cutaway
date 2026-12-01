@@ -16,6 +16,12 @@ interface ISignatureFamily {
     /// @notice Hardness assumption the algorithm rests on: "lattice", "hash" or "curve".
     function assumption() external view returns (string memory);
 
+    /// @notice Whether `key` may be bound to a vault now: well formed and, where the family
+    ///         depends on chain state, currently valid there. Checked when a vault is created
+    ///         and when a policy is proposed, not on every signature.
+    /// @dev Implementations return false for anything they do not accept; they never revert on input.
+    function checkKey(bytes calldata key) external view returns (bool);
+
     /// @notice Checks `sig` over `message` for the family-specific `key`.
     /// @dev Not `view`: some families reach the Native lane through the cross-VM bridge,
     ///      which only accepts plain CALLs. Implementations return false for a bad signature,

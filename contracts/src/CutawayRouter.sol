@@ -10,12 +10,13 @@ import {DrillKit} from "./drill/DrillKit.sol";
 ///         window lists this router, the factory and the drill kit, and the router forwards only to
 ///         contracts those two created (or to the public break registry).
 /// @dev Vault actions carry their own authority in signatures and ignore msg.sender, so forwarding
-///      adds no power. Reverts from the target are passed through unchanged.
+///      adds no power. The router carries no value: whatever a relayer key holds stays with it.
+///      Reverts from the target are passed through unchanged.
 contract CutawayRouter {
     CutawayFactory public immutable factory;
     DrillKit public immutable drillKit;
 
-    event Relayed(address indexed target, bytes4 indexed selector, uint256 value);
+    event Relayed(address indexed target, bytes4 indexed selector);
 
     error UnknownTarget(address target);
 
@@ -29,15 +30,15 @@ contract CutawayRouter {
             || (address(drillKit) != address(0) && drillKit.isDrillContract(target));
     }
 
-    function relay(address target, bytes calldata data) external payable returns (bytes memory ret) {
+    function relay(address target, bytes calldata data) external returns (bytes memory ret) {
         if (!isKnown(target)) revert UnknownTarget(target);
         bool ok;
-        (ok, ret) = target.call{value: msg.value}(data);
+        (ok, ret) = target.call(data);
         if (!ok) {
             assembly {
                 revert(add(ret, 32), mload(ret))
             }
         }
-        emit Relayed(target, data.length >= 4 ? bytes4(data[:4]) : bytes4(0), msg.value);
+        emit Relayed(target, data.length >= 4 ? bytes4(data[:4]) : bytes4(0));
     }
 }
