@@ -1,0 +1,31 @@
+# dependencies and builds
+node_modules/
+.next/
+dist/
+out/
+target/
+artifacts/
+cache/
+broadcast/*/9800/run-latest.json
+*.tsbuildinfo
+coverage/
+lcov.info
+
+# secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+.secrets/
+
+# local working files
+notes/
+scratch/
+*.local.*
+
+# os / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
