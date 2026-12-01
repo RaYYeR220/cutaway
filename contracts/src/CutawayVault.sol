@@ -121,13 +121,24 @@ contract CutawayVault is ReentrancyGuard {
         }
     }
 
-    /// @notice 0 = both groups live, 1 = MAIN cut away, 2 = RESERVE cut away, 3 = frozen.
+    /// @notice 0 = every configured group live, 1 = MAIN cut away, 2 = RESERVE cut away, 3 = frozen.
+    ///         A group the vault never had is not "cut away": a MAIN-only vault reads 0 while its
+    ///         key counts and 3 once it does not.
     function mode() public view returns (uint8) {
         (bool mainLive, bool reserveLive) = _groupLiveness();
-        if (mainLive && reserveLive) return 0;
-        if (!mainLive && reserveLive) return 1;
-        if (mainLive && !reserveLive) return 2;
-        return 3;
+        if (!mainLive && !reserveLive) return 3;
+        (bool hasMain, bool hasReserve) = _groupsConfigured();
+        if (hasMain && !mainLive) return 1;
+        if (hasReserve && !reserveLive) return 2;
+        return 0;
+    }
+
+    function _groupsConfigured() private view returns (bool hasMain, bool hasReserve) {
+        uint256 n = _modules.length;
+        for (uint256 i; i < n; ++i) {
+            if (_modules[i].group == Group.MAIN) hasMain = true;
+            else hasReserve = true;
+        }
     }
 
     function remainingToday(address asset) public view returns (uint256) {

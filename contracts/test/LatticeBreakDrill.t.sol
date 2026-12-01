@@ -98,4 +98,12 @@ contract LatticeBreakDrillTest is CutawayBase {
         assertEq(rescue.balance, 10 ether, "owner recovered all of C");
         assertEq(address(b).balance, 10 ether, "B's money is locked for good");
     }
+
+    function test_modeOfAVaultWithoutReserve() public {
+        assertEq(b.mode(), 0, "nothing configured is cut away");
+        assertEq(c.mode(), 0);
+        _breakLattice(makeAddr("cryptanalyst"));
+        assertEq(b.mode(), 3);
+        assertEq(c.mode(), 1);
+    }
 }
