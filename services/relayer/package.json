@@ -14,11 +14,12 @@
     "@noble/curves": "^2.0.1",
     "@noble/hashes": "^2.0.1",
     "hono": "^4.7.0",
-    "viem": "^2.40.0"
+    "viem": "^2.40.0",
+    "tsx": "^4.20.0",
+    "@qorechain/sdk": "^0.14.0"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
-    "tsx": "^4.20.0",
     "typescript": "^5.9.0"
   }
 }
