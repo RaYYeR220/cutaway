@@ -178,12 +178,12 @@ abstract contract CutawayBase is Test {
     }
 
     function _createVault(CutawayVault.Policy memory p, bytes32 salt) internal returns (CutawayVault vault) {
-        bytes memory message = factory.createMessage(p, salt);
+        bytes memory message = factory.createMessage(registry, p, salt);
         bytes[] memory sigs = new bytes[](p.modules.length);
         for (uint256 i; i < p.modules.length; ++i) {
             sigs[i] = _signFor(p.modules[i], message);
         }
-        vault = CutawayVault(payable(factory.createVault(p, salt, sigs)));
+        vault = CutawayVault(payable(factory.createVault(registry, p, salt, sigs)));
     }
 
     function _signFor(CutawayVault.Module memory m, bytes memory message) internal returns (bytes memory) {
