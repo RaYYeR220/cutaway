@@ -34,7 +34,7 @@ async function main(): Promise<void> {
   d.network = { chainId: "qorechain-diana", evmChainId: 9800 };
   d.deployer = deployer.evm;
   d.nativeVerifier = verifier;
-  d.contracts = d.contracts ?? {};
+  d.contracts = {}; // a fresh deployment every run
   const c = d.contracts;
   const put = (k: string, v: { address: string; tx: string; gasUsed: bigint; block: bigint }) => {
     c[k] = { address: v.address, tx: v.tx, gasUsed: v.gasUsed.toString(), block: v.block.toString() };
@@ -72,7 +72,9 @@ async function main(): Promise<void> {
   );
 
   console.log("factory, drill kit, router");
-  put("CutawayFactory", await deploy(wallet, "CutawayFactory.sol", [c.BreakRegistry.address]));
+  // Vaults may only use these families: the owner's QoreX account key and the two hash reserves.
+  const allowed = [c.MlDsa87AccountFamily.address, c.SlhDsaSha2_256sNativeFamily.address, c.SlhDsaSha2_128sFamily.address];
+  put("CutawayFactory", await deploy(wallet, "CutawayFactory.sol", [c.BreakRegistry.address, allowed]));
   put("DrillKit", await deploy(wallet, "DrillKit.sol", [c.CutawayFactory.address, QDAY_RECEIPTS]));
   put("CutawayRouter", await deploy(wallet, "CutawayRouter.sol", [c.CutawayFactory.address, c.DrillKit.address]));
   console.log("done -> deployments/diana.json");

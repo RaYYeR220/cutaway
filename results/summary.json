@@ -1,6 +1,6 @@
 {
   "tests": {
-    "solidity": { "tests": 94, "invariants": 3, "invariantCallsEach": 4096 },
+    "solidity": { "tests": 145, "invariants": 4, "invariantCallsEach": 4096 },
     "native": { "tests": 27 },
     "sdk": { "tests": 4 },
     "scripts": { "tests": 2 }

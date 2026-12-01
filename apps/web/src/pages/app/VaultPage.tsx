@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { encodeFunctionData, hexToString, type Hex } from "viem";
+import { encodeFunctionData, hexToString, keccak256, toHex, type Hex } from "viem";
 import { CutawayVaultAbi, ISignatureFamilyAbi } from "@cutaway/sdk/abi";
 import { Addr, Notice, TxRow } from "../../components/ui";
 import { connect, useActiveAddress, useQorex } from "../../lib/account";
@@ -10,6 +10,7 @@ import { useDeployment } from "../../lib/deployment";
 import { MODE_TEXT, MODULE_INFO } from "../../lib/families";
 import { explainReason, fmtDuration, fmtQor, short, toWei } from "../../lib/format";
 import { signWithQorex } from "../../lib/qorex";
+import { mainSignature, pqcPublicKey } from "../../lib/pqc";
 import { isReservePhrase, reservePublicKeys, signWithReserve } from "../../lib/reserve";
 import { Link } from "../../router";
 import { Progress, updateTask, type Task } from "./Progress";
@@ -33,7 +34,7 @@ function useVault(address: Hex | null) {
         pub.readContract({ address: a, abi: CutawayVaultAbi, functionName: functionName as any, args: args as any }) as Promise<T>;
       const code = await pub.getCode({ address: a });
       if (!code || code === "0x") throw new Error("No contract at this address on QoreChain testnet.");
-      const [balance, mode, modules, liveness, remaining, limit, delay, pendingHash, pendingEta, nonce, registry] = await Promise.all([
+      const [balance, mode, modules, liveness, remaining, limit, delay, pendingHash, pendingEta, recoveryDelay, pendingIsRecovery, registry] = await Promise.all([
         pub.getBalance({ address: a }),
         read<number>("mode"),
         read<Module[]>("modules"),
@@ -43,7 +44,8 @@ function useVault(address: Hex | null) {
         read<bigint>("policyDelay"),
         read<Hex>("pendingPolicyHash"),
         read<bigint>("pendingPolicyEta"),
-        read<bigint>("nonce"),
+        read<bigint>("recoveryDelay"),
+        read<boolean>("pendingIsRecovery"),
         read<Hex>("registry"),
       ]);
       const names = await Promise.all(
@@ -51,7 +53,7 @@ function useVault(address: Hex | null) {
           (pub.readContract({ address: m.family, abi: ISignatureFamilyAbi, functionName: "name" }) as Promise<string>).catch(() => ""),
         ),
       );
-      return { balance, mode: Number(mode), modules, liveness, remaining, limit, delay, pendingHash, pendingEta, nonce, registry, names };
+      return { balance, mode: Number(mode), modules, liveness, remaining, limit, delay, pendingHash, pendingEta, recoveryDelay, pendingIsRecovery, registry, names };
     },
   });
 }
@@ -164,8 +166,11 @@ export default function VaultPage({ address }: { address: string }) {
                     </dd>
                   </div>
                   <div>
-                    <dt>Nonce</dt>
-                    <dd className="num">{d.nonce.toString()}</dd>
+                    <dt>Recovery delay</dt>
+                    <dd className="num">
+                      {fmtDuration(Number(d.recoveryDelay))}
+                      {d.pendingIsRecovery && <span className="hint"> · a recovery is pending</span>}
+                    </dd>
                   </div>
                 </dl>
               </section>
@@ -258,8 +263,10 @@ function Withdraw({
   const useMain = mainLive;
   const useReserve = reserveLive && (above || !mainLive);
   const reserveChoice = idx.reserve.find((r) => r.which === which) ?? idx.reserve[0];
+  // the main key is the account (20 bytes) followed by the hash of the ML-DSA-87 key it pinned
   const mainKey = mainLive ? d.modules[idx.mainIdx].key.toLowerCase() : undefined;
-  const wrongAccount = useMain && q.account && mainKey && q.account.evm.toLowerCase() !== mainKey;
+  const mainAccount = mainKey ? mainKey.slice(0, 42) : undefined;
+  const wrongAccount = useMain && q.account && mainAccount && q.account.evm.toLowerCase() !== mainAccount;
   const phraseOk = !useReserve || isReservePhrase(phrase);
 
   const ready =
@@ -303,13 +310,14 @@ function Withdraw({
     setTasks(t);
     try {
       const deadline = BigInt(Math.floor(Date.now() / 1000) + 900);
+      // every signed action carries its own id, so signatures prepared in advance never go stale
+      const id = keccak256(toHex(crypto.getRandomValues(new Uint8Array(32))));
       const text = await step("msg", async () => {
-        const nonce = (await pub.readContract({ address: vault, abi: CutawayVaultAbi, functionName: "nonce" })) as bigint;
         const raw = (await pub.readContract({
           address: vault,
           abi: CutawayVaultAbi,
           functionName: "withdrawMessage",
-          args: [ZERO_ADDRESS, recipient as Hex, wei, nonce, deadline],
+          args: [ZERO_ADDRESS, recipient as Hex, wei, id, deadline],
         })) as Hex;
         return hexToString(raw);
       });
@@ -321,9 +329,15 @@ function Withdraw({
           if (keys[reserveChoice.which!].toLowerCase() !== onchain) throw new Error("This phrase does not belong to this vault's reserve.");
         });
       }
-      if (useMain) sigs[idx.mainIdx] = await step("main", () => signWithQorex(q.account!, text));
+      if (useMain) {
+        const pk = await pqcPublicKey(q.account!.qor1);
+        if (!pk || `0x${mainKey!.slice(42)}` !== keccak256(pk).toLowerCase()) {
+          throw new Error("Your account's ML-DSA-87 key is not the one this vault pinned. Use the reserve, or start a recovery.");
+        }
+        sigs[idx.mainIdx] = mainSignature(pk, await step("main", () => signWithQorex(q.account!, text)));
+      }
       if (useReserve && reserveChoice) sigs[reserveChoice.i] = await step("res", () => signWithReserve(phrase, reserveChoice.which!, text));
-      const data = encodeFunctionData({ abi: CutawayVaultAbi, functionName: "withdraw", args: [ZERO_ADDRESS, recipient as Hex, wei, deadline, sigs] });
+      const data = encodeFunctionData({ abi: CutawayVaultAbi, functionName: "withdraw", args: [ZERO_ADDRESS, recipient as Hex, wei, deadline, id, sigs] });
       const out = await step("send", () => api.relay(vault, data));
       setTx(out);
       setPhrase("");

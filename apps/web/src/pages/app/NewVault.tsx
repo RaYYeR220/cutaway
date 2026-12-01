@@ -8,6 +8,7 @@ import { pub, toQor1, ZERO_ADDRESS } from "../../lib/chain";
 import { useDeployment } from "../../lib/deployment";
 import { fmtDuration, fmtQor, short, toWei } from "../../lib/format";
 import { signWithQorex } from "../../lib/qorex";
+import { mainModuleKey, mainSignature, pqcPublicKey } from "../../lib/pqc";
 import { isReservePhrase, newReservePhrase, reservePublicKeys, signWithReserve, type ReservePublicKeys } from "../../lib/reserve";
 import { Link } from "../../router";
 import { Progress, updateTask, type Task } from "./Progress";
@@ -116,15 +117,25 @@ export default function NewVault() {
     if (!q.account || !keys || !limitWei || !factory || !registry) return;
     setError(null);
     setBusy(true);
+    // The vault pins the ML-DSA-87 key the account has on chain today; a later rotation of the
+    // account key (by anyone) does not change which key the vault accepts.
+    const mainPk = await pqcPublicKey(q.account.qor1);
+    if (!mainPk) {
+      setError("This account has no ML-DSA-87 key on chain yet. Send one transaction from QoreX first.");
+      setBusy(false);
+      return;
+    }
+    const recoveryDelay = BigInt(Math.min(Math.max(delay * 7, 3600), 30 * 86_400));
     const policy = {
       modules: [
-        { family: dep.addr("MlDsa87AccountFamily")!, group: 0, key: q.account.evm },
+        { family: dep.addr("MlDsa87AccountFamily")!, group: 0, key: mainModuleKey(q.account.evm, mainPk) },
         ...(nativeReady ? [{ family: dep.addr("SlhDsaSha2_256sNativeFamily")!, group: 1, key: keys.slh256s }] : []),
         { family: dep.addr("SlhDsaSha2_128sFamily")!, group: 1, key: keys.slh128s },
       ],
       assets: [ZERO_ADDRESS],
       dailyLimits: [limitWei],
       policyDelay: BigInt(delay),
+      recoveryDelay,
     };
     const salt = randomSalt();
     let t: Task[] = [
@@ -157,7 +168,7 @@ export default function NewVault() {
         ]),
       );
       const text = hexToString(raw);
-      const sigMain = await step("main", () => signWithQorex(q.account!, text));
+      const sigMain = mainSignature(mainPk, await step("main", () => signWithQorex(q.account!, text)));
       const sig256 = nativeReady ? await step("r256", () => signWithReserve(phrase, "slh256s", text)) : undefined;
       const sig128 = await step("r128", () => signWithReserve(phrase, "slh128s", text));
       const sigs = [sigMain, ...(sig256 ? [sig256] : []), sig128];
@@ -380,7 +391,11 @@ export default function NewVault() {
                 ))}
               </div>
             </div>
-            <p className="hint">A change to keys or limits waits this long, and any one live key can cancel it in the meantime.</p>
+            <p className="hint">
+              A change to keys or limits needs both groups and waits this long. If you lose one group, the other can start a recovery
+              that waits {fmtDuration(Math.min(Math.max(delay * 7, 3600), 30 * 86_400))}; your other group can cancel a recovery you did
+              not start.
+            </p>
             <div className="ap-nav">
               <button type="button" className="btn quiet" onClick={() => setStage(own ? "phrase" : "confirm")}>
                 Back

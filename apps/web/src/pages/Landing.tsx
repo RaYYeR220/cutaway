@@ -176,7 +176,7 @@ export default function Landing() {
         <ul className="ld-rules">
           <li>Up to your daily limit, any one live key moves money.</li>
           <li>Above it, every live group signs: your QoreX key and your reserve phrase.</li>
-          <li>Policy changes wait out a delay, and any one live key can cancel them.</li>
+          <li>Policy changes need every live group and wait out a delay. Lose one group, and the other can start a slower recovery that your other keys can cancel.</li>
         </ul>
         <p className="ld-after">
           So a stolen lattice key takes at most one day&rsquo;s limit before a break is proven, and nothing after it.

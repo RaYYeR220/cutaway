@@ -4,6 +4,7 @@ import type { Hex } from "viem";
 import { CutawayFactoryAbi, CutawayVaultAbi } from "@cutaway/sdk/abi";
 import { Notice } from "../../components/ui";
 import { useActiveAddress } from "../../lib/account";
+import { mainModuleKey, pqcPublicKey } from "../../lib/pqc";
 import { isEvmAddress, pub, ZERO_ADDRESS } from "../../lib/chain";
 import { useDeployment } from "../../lib/deployment";
 import { MODE_TEXT } from "../../lib/families";
@@ -31,8 +32,16 @@ export default function AppHome() {
     retry: 1,
     refetchInterval: 20_000,
     queryFn: async (): Promise<VaultRow[]> => {
-      // the main key of a QoreX-owned vault is the account's 20-byte address
-      const list = (await pub.readContract({ address: factory!, abi: CutawayFactoryAbi, functionName: "vaultsByKey", args: [me.evm!] })) as Hex[];
+      // a vault's main key is the account plus the hash of the ML-DSA-87 key it pinned at creation
+      const pk = me.qor1 ? await pqcPublicKey(me.qor1) : null;
+      const family = dep.addr("MlDsa87AccountFamily");
+      if (!pk || !family) return [];
+      const list = (await pub.readContract({
+        address: factory!,
+        abi: CutawayFactoryAbi,
+        functionName: "vaultsByKey",
+        args: [family, mainModuleKey(me.evm!, pk)],
+      })) as Hex[];
       return Promise.all(
         [...list].reverse().map(async (address) => {
           const [balance, mode, limit] = await Promise.all([

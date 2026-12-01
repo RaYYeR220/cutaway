@@ -56,6 +56,7 @@ const ALLOWED_SELECTORS = new Set(
     [
       ["withdraw", CutawayVaultAbi],
       ["proposePolicy", CutawayVaultAbi],
+      ["proposeRecovery", CutawayVaultAbi],
       ["applyPolicy", CutawayVaultAbi],
       ["cancelPolicy", CutawayVaultAbi],
       ["claim", BreakRegistryAbi],
@@ -104,7 +105,7 @@ app.post("/api/relay", async (c) => {
 app.post("/api/create", async (c) => {
   if (!allow(ipOf(c), 6)) return c.json({ error: "Slow down" }, 429);
   const { registry, policy, salt, sigs } = (await c.req.json()) as any;
-  const p = { ...policy, dailyLimits: policy.dailyLimits.map(BigInt), policyDelay: BigInt(policy.policyDelay) };
+  const p = { ...policy, dailyLimits: policy.dailyLimits.map(BigInt), policyDelay: BigInt(policy.policyDelay), recoveryDelay: BigInt(policy.recoveryDelay ?? policy.policyDelay) };
   const data = encodeFunctionData({ abi: CutawayFactoryAbi, functionName: "createVault", args: [registry, p, salt, sigs] });
   return c.json(await send(ctx, ctx.d.contracts.CutawayFactory.address, data, { gas: 10_000_000n }));
 });

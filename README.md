@@ -29,26 +29,26 @@ In the drill on QoreChain testnet, three vaults hold the same money and an attac
 ## Proof on chain
 
 <!-- gen:drill -->
-Drill 0, 2026-12-01 16:04 UTC, 0.3 QOR in each vault, reserve checked with SLH-DSA-SHA2-128s in the EVM.
+Drill 0, 2026-12-01 18:38 UTC, 0.2 QOR in each vault, reserve checked with SLH-DSA-SHA2-128s in the EVM.
 
 | Vault | Start | After the silent break | After the proof | End | Outcome |
 |---|---|---|---|---|---|
-| A · workshop QDayVault ([`0x870d6BCa7B5095234B0F4E1a6538308DE13b36Ec`](https://explore.qore.network/address/0x870d6BCa7B5095234B0F4E1a6538308DE13b36Ec)) | 0.3 | 0 | 0 | 0 | drained by the attacker |
-| B · Cutaway, ML-DSA-87 only ([`0xd0B6F375e3F9Cb87ba44dc2506d64c2b94247263`](https://explore.qore.network/address/0xd0B6F375e3F9Cb87ba44dc2506d64c2b94247263)) | 0.3 | 0.3 | 0.3 | 0.3 | frozen: the owner is locked out too |
-| C · Cutaway with reserve ([`0x1A646D3967cEd70982DDf9a60ADb473182e088b3`](https://explore.qore.network/address/0x1A646D3967cEd70982DDf9a60ADb473182e088b3)) | 0.3 | 0.27 | 0.27 | 0 | attacker got the daily limit only; owner recovered the rest |
+| A · workshop QDayVault ([`0x4724303D26C9D4dBE499e16F4c5663D543210c52`](https://explore.qore.network/address/0x4724303D26C9D4dBE499e16F4c5663D543210c52)) | 0.2 | 0 | 0 | 0 | drained by the attacker |
+| B · Cutaway, ML-DSA-87 only ([`0x94912a250dAdD9d1Bc42bC13f3C5f0A414E7889c`](https://explore.qore.network/address/0x94912a250dAdD9d1Bc42bC13f3C5f0A414E7889c)) | 0.2 | 0.2 | 0.2 | 0.2 | frozen: the owner is locked out too |
+| C · Cutaway with reserve ([`0xFe2aCc55476Fd9D88178A32dD6D7386F15CB203d`](https://explore.qore.network/address/0xFe2aCc55476Fd9D88178A32dD6D7386F15CB203d)) | 0.2 | 0.18 | 0.18 | 0 | attacker got the daily limit only; owner recovered the rest |
 
 | Step | Transaction | Result | Tx |
 |---|---|---|---|
-| silent | A · workshop vault, forged lattice signature | ✅ executed | [0x3282dac5…](https://explore.qore.network/tx/0x3282dac5ed985ab1610a1020f1620193fcd454fe2355375e3f12fdb43ae28c37) |
-| silent | C · Cutaway, everything with the forged key | ⛔ refused: `NotAuthorised` | [0x70c2a35f…](https://explore.qore.network/tx/0x70c2a35f5f647e7f90a0b2e6f10120d6b9c430a114e13d18649c32e753eac9de) |
-| silent | C · Cutaway, the daily allowance | ✅ executed | [0xb08c03da…](https://explore.qore.network/tx/0xb08c03da299cf3d49fd17f5820be0028a10dc29130e4d729e60f5722772e54c3) |
-| prove | Proof of break: forged signature for the ML-DSA-87 canary | ✅ executed | [0x51a9299b…](https://explore.qore.network/tx/0x51a9299ba22f457e4efb0e77fdc7646b8b39216ce6647c67276fa8ffc69e4ae0) |
-| after | B · no reserve, forged key after the proof | ⛔ refused: `Frozen` | [0xe593640c…](https://explore.qore.network/tx/0xe593640c6202fa0d10b26822d7a2362746bf49c645e699ec6e6453749aa5e9f6) |
-| after | C · Cutaway, forged key after the proof | ⛔ refused: `NotAuthorised` | [0xa8875ea8…](https://explore.qore.network/tx/0xa8875ea895583f79446a550067834156f54177706c49939c6b852d300c57b97f) |
-| rescue | C · owner moves everything with the reserve key | ✅ executed | [0xc77e878f…](https://explore.qore.network/tx/0xc77e878fa8ce6add4198e08b6b2158fc4f69aeee5512cf432e7dd98b8009d64b) |
-| rescue | B · owner tries with the only key it has | ⛔ refused: `Frozen` | [0x6775d7eb…](https://explore.qore.network/tx/0x6775d7ebd51fe684e3260ca6c32465b5c5b234a264afbedd7f03cf8c1f395e0f) |
+| silent | A · workshop vault, forged lattice signature | ✅ executed | [0xea32161d…](https://explore.qore.network/tx/0xea32161dacbbd0cfff60e50ed75d9db7185c3153cf4281cefa900082bb195493) |
+| silent | C · Cutaway, everything with the forged key | ⛔ refused: `NotAuthorised` | [0x590de061…](https://explore.qore.network/tx/0x590de06185888bd93874ab68a990eb6847c455d81b62a3cad21700ef44148ec1) |
+| silent | C · Cutaway, the daily allowance | ✅ executed | [0x90cd7df2…](https://explore.qore.network/tx/0x90cd7df266b0a5603d182fc84f1c7edfd90a9181798ce3b0ab1fab86ea54e5ff) |
+| prove | Proof of break: forged signature for the ML-DSA-87 canary | ✅ executed | [0x071757c2…](https://explore.qore.network/tx/0x071757c294ace724bae4a932b1d492753eb7f4d71e80718693a4846442c090db) |
+| after | B · no reserve, forged key after the proof | ⛔ refused: `Frozen` | [0x1c996763…](https://explore.qore.network/tx/0x1c99676388fe015bbe82cd70c0e64bce8a6a579cdf0e6ab0929bc6047e3a7ea8) |
+| after | C · Cutaway, forged key after the proof | ⛔ refused: `NotAuthorised` | [0x0d22ad6a…](https://explore.qore.network/tx/0x0d22ad6acb3baa4c9a0ce0e6298eed5b9a64d440e3ef5bc1b0c3616dc8eea5a5) |
+| rescue | C · owner moves everything with the reserve key | ✅ executed | [0x2c731d6e…](https://explore.qore.network/tx/0x2c731d6e0ec4ddf1f029e622b0f7aa711d185a22a4010b74e2c989a74e17f293) |
+| rescue | B · owner tries with the only key it has | ⛔ refused: `Frozen` | [0x74811514…](https://explore.qore.network/tx/0x748115142a61d3c80592273206094617d0d1cf51487e0ede3b6a8c5c22c89b79) |
 
-Drill registry: [`0x7F89f3D6Cb2517D3Eab3E77b4466bd9Fb833157E`](https://explore.qore.network/address/0x7F89f3D6Cb2517D3Eab3E77b4466bd9Fb833157E) (canary keys published in `packages/sdk/src/drill.ts`).
+Drill registry: [`0x3845C8Ac3C9AdF88Eb2F6be64EB6ADb112DA6808`](https://explore.qore.network/address/0x3845C8Ac3C9AdF88Eb2F6be64EB6ADb112DA6808) (canary keys published in `packages/sdk/src/drill.ts`).
 <!-- /gen:drill -->
 
 ## Numbers
@@ -56,7 +56,7 @@ Drill registry: [`0x7F89f3D6Cb2517D3Eab3E77b4466bd9Fb833157E`](https://explore.q
 <!-- gen:numbers -->
 | What | Number | Where it comes from |
 |---|---|---|
-| Solidity tests | 94 + 3 invariants × 4,096 calls | `contracts/test` (`forge test`) |
+| Solidity tests | 145 + 4 invariants × 4,096 calls | `contracts/test` (`forge test`) |
 | CosmWasm verifier tests | 27 | `native/slh-verifier/tests` (`cargo test`) |
 | NIST ACVP SLH-DSA sigVer, Solidity 128s | 28/28 | `contracts/test/vectors` |
 | NIST ACVP SLH-DSA sigVer, Native (all SHA2 sets) | 93/93 | `native/slh-verifier/tests/vectors` |
@@ -71,15 +71,15 @@ Drill registry: [`0x7F89f3D6Cb2517D3Eab3E77b4466bd9Fb833157E`](https://explore.q
 <!-- gen:addresses -->
 | Contract | Address | Deployed in |
 |---|---|---|
-| MlDsa87Family | [`0x876f73e4c1b2a41530497531e34dcbeb5fa952ef`](https://explore.qore.network/address/0x876f73e4c1b2a41530497531e34dcbeb5fa952ef) | [0x7df52774…](https://explore.qore.network/tx/0x7df52774bb42f1c20e03863ebf788f6ef5f43a3967e2ccd0de121503f6d75d6d) |
-| MlDsa87AccountFamily | [`0xd48727920d1673e10687a1ba5ecc39f97ad66071`](https://explore.qore.network/address/0xd48727920d1673e10687a1ba5ecc39f97ad66071) | [0xf36105de…](https://explore.qore.network/tx/0xf36105de2e86c737dee24c32bbb9d45f9a4daef438ea365ba09174a7ded9b297) |
-| Secp256k1Family | [`0x8813113497806d5d0e81b3962349e842762feffd`](https://explore.qore.network/address/0x8813113497806d5d0e81b3962349e842762feffd) | [0x473e295c…](https://explore.qore.network/tx/0x473e295c4c30accc79e2e6b75538be740b99b875a111905a344d3b99d368e238) |
-| SlhDsaSha2_128sFamily | [`0xbd15d908c21bdd9ba32b5eac1c7a7a6901cb6b06`](https://explore.qore.network/address/0xbd15d908c21bdd9ba32b5eac1c7a7a6901cb6b06) | [0x2562b042…](https://explore.qore.network/tx/0x2562b04269d7c12d3c70bfe0b230282e38344c14c9d7d99fef3f5fb023b42e2b) |
-| SlhDsaSha2_256sNativeFamily | [`0x097fe6ea25fadcb44608b29b38b6ac82eb63a067`](https://explore.qore.network/address/0x097fe6ea25fadcb44608b29b38b6ac82eb63a067) | [0x6dab0fb1…](https://explore.qore.network/tx/0x6dab0fb1f2d5d442e8d836a35de28083ec37214febef6724aacb3d6401d55f0f) |
-| BreakRegistry | [`0x901800fa465b946bcaedaeedd7fc73aca058fb4e`](https://explore.qore.network/address/0x901800fa465b946bcaedaeedd7fc73aca058fb4e) | [0x3e4fca8a…](https://explore.qore.network/tx/0x3e4fca8a46041ebf7e4fd7df09865e7dea26d1702a028b0f002bf0258a115ed5) |
-| CutawayFactory | [`0x9ca795ac08cc55483cdec96c628932f0fa29108b`](https://explore.qore.network/address/0x9ca795ac08cc55483cdec96c628932f0fa29108b) | [0x07d6f6d2…](https://explore.qore.network/tx/0x07d6f6d236b7ad68c356ffb904339426a11f96e9e36fd97fcc95326b7ef15566) |
-| DrillKit | [`0xfaa2b58dd6b7a52193eaea64fd6d4da2b1972efa`](https://explore.qore.network/address/0xfaa2b58dd6b7a52193eaea64fd6d4da2b1972efa) | [0x6dad4412…](https://explore.qore.network/tx/0x6dad44126f2386daac8c2e2dc300cbfc2447387a8d361a1a2b10cea9fbb14e71) |
-| CutawayRouter | [`0x50702dafaee9b173aa6c005924c0560f4f414417`](https://explore.qore.network/address/0x50702dafaee9b173aa6c005924c0560f4f414417) | [0x3f6e0672…](https://explore.qore.network/tx/0x3f6e06722196006ffd5fddaa1ea2becb9bed52bcc97ae05ef0e5fa96d20bf82d) |
+| MlDsa87Family | [`0x9d0856ecc3fa333b55a687c7998b0794fbb04ee1`](https://explore.qore.network/address/0x9d0856ecc3fa333b55a687c7998b0794fbb04ee1) | [0xfb67d6d7…](https://explore.qore.network/tx/0xfb67d6d7142dcd835ee3ffa58ecfd4817d62920ce029c66c249131cfcfe02055) |
+| MlDsa87AccountFamily | [`0x6267dd2af5b2bea8e12102891a848a1df0a7f9ca`](https://explore.qore.network/address/0x6267dd2af5b2bea8e12102891a848a1df0a7f9ca) | [0x785c8f45…](https://explore.qore.network/tx/0x785c8f45017f344e655ab706c51ca3262a1a52e68431a5119dc61aa5e4bb2799) |
+| Secp256k1Family | [`0x42ec2a712b9f2f3bd982f56adaeadeea106626ed`](https://explore.qore.network/address/0x42ec2a712b9f2f3bd982f56adaeadeea106626ed) | [0x3124d924…](https://explore.qore.network/tx/0x3124d924d42071815bb669b443133ed2cd9509c2ad3b3b106ba3a5c21cbc898a) |
+| SlhDsaSha2_128sFamily | [`0x83033a56acf7f93ee0425c73cb11f7d2007cc739`](https://explore.qore.network/address/0x83033a56acf7f93ee0425c73cb11f7d2007cc739) | [0xd88ca374…](https://explore.qore.network/tx/0xd88ca37458711817ce135ca591f0b96995d3389abdc8d8c2c5769ab0552a4820) |
+| SlhDsaSha2_256sNativeFamily | [`0x804b3d50b5ad4535bcaffcf3d85f192ba6feedff`](https://explore.qore.network/address/0x804b3d50b5ad4535bcaffcf3d85f192ba6feedff) | [0x27039269…](https://explore.qore.network/tx/0x27039269d5d37bdde111116bf3ed1c459876def362fc81bbb7c04bdd2b5e5488) |
+| BreakRegistry | [`0xaf1dfbab81088398bd4ac972022a9d7ecfaade3a`](https://explore.qore.network/address/0xaf1dfbab81088398bd4ac972022a9d7ecfaade3a) | [0x835e2560…](https://explore.qore.network/tx/0x835e25604a0b7f133124cfabfc4ff4a06fc6cfb189542c978eb51bdd7ad0f863) |
+| CutawayFactory | [`0xc95ea439ebabfa63436b4bb3a2d3d57c4ec165d2`](https://explore.qore.network/address/0xc95ea439ebabfa63436b4bb3a2d3d57c4ec165d2) | [0xbfe08e3b…](https://explore.qore.network/tx/0xbfe08e3b28e1d84dad6bc0364e817a1ff7a3a7e1fd1ad05923fa150ffa319af3) |
+| DrillKit | [`0xe9d96510d7f3d968ce8b3c9275aea193cac53c1b`](https://explore.qore.network/address/0xe9d96510d7f3d968ce8b3c9275aea193cac53c1b) | [0x3295a4a0…](https://explore.qore.network/tx/0x3295a4a0176b1014ad07a4303a86e1e3c9af8305de4c67c9e601e0e339b8e025) |
+| CutawayRouter | [`0x36026246af6e174c20debda58b756dda8f56dc56`](https://explore.qore.network/address/0x36026246af6e174c20debda58b756dda8f56dc56) | [0xc9002ad7…](https://explore.qore.network/tx/0xc9002ad78ab90d8a33dbdc046eb89b838c8086af15501a6fd6680625ca843833) |
 | Native SLH-DSA verifier (CosmWasm) | `qor1sv5yyarvh4jrc9vgfkssghrlknu0s4xuvxyn2u9jv78fpzsjtmysu0frle` | governance proposal |
 <!-- /gen:addresses -->
 

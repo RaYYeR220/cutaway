@@ -11,6 +11,7 @@ import {
   decodeErrorResult,
   defineChain,
   encodeFunctionData,
+  encodePacked,
   formatEther,
   http,
   keccak256,
@@ -202,7 +203,12 @@ export function relayCall(
 export const DRILL_ATTACKER = ("0x" + keccak256(toHex("Cutaway drill attacker")).slice(-40)) as Hex;
 
 export type ModuleT = { family: Hex; group: number; key: Hex };
-export type PolicyT = { modules: ModuleT[]; assets: Hex[]; dailyLimits: bigint[]; policyDelay: bigint };
+export type PolicyT = { modules: ModuleT[]; assets: Hex[]; dailyLimits: bigint[]; policyDelay: bigint; recoveryDelay: bigint };
+
+/** MAIN module key: the account plus the hash of the ML-DSA-87 public key it is pinned to. */
+export function mainKey(account: Hex, pubkey: Uint8Array): Hex {
+  return encodePacked(["address", "bytes32"], [account, keccak256(toHex(pubkey))]);
+}
 
 const ZERO = "0x0000000000000000000000000000000000000000" as Hex;
 
@@ -248,13 +254,13 @@ export async function createDrill(ctx: Ctx, eachWei: bigint): Promise<DrillState
   const id = Number(ev.args.id);
   const registry = ev.args.registry as Hex;
 
-  const main: ModuleT = { family: c(ctx, "MlDsa87AccountFamily"), group: 0, key: ctx.owner.evm as Hex };
+  const main: ModuleT = { family: c(ctx, "MlDsa87AccountFamily"), group: 0, key: mainKey(ctx.owner.evm as Hex, ctx.owner.pqc.publicKey) };
   const reserves: ModuleT[] = [
     ...(ctx.nativeReady ? [{ family: c(ctx, "SlhDsaSha2_256sNativeFamily"), group: 1, key: toHex(ctx.reserve.slh256s.publicKey) }] : []),
     { family: c(ctx, "SlhDsaSha2_128sFamily"), group: 1, key: toHex(ctx.reserve.slh128s.publicKey) },
   ];
   const limit = eachWei / 10n;
-  const base = { assets: [ZERO], dailyLimits: [limit], policyDelay: 600n };
+  const base = { assets: [ZERO], dailyLimits: [limit], policyDelay: 600n, recoveryDelay: 3600n };
   const mainOnly: PolicyT = { modules: [main], ...base };
   const full: PolicyT = { modules: [main, ...reserves], ...base };
   const salt = keccak256(toHex(`drill-${id}`));
@@ -297,7 +303,15 @@ function hexBytes(h: Hex): Uint8Array {
 
 /** Signs `message` for a module the drill owner holds (QoreX-format ML-DSA, or a reserve key). */
 function signModule(ctx: Ctx, m: ModuleT, message: Uint8Array): Uint8Array {
-  if (m.family.toLowerCase() === c(ctx, "MlDsa87AccountFamily").toLowerCase()) return signAsQoreX(ctx.owner, message);
+  if (m.family.toLowerCase() === c(ctx, "MlDsa87AccountFamily").toLowerCase()) {
+    // The account family takes the pinned public key followed by the QoreX-format signature.
+    const pk = ctx.owner.pqc.publicKey;
+    const sig = signAsQoreX(ctx.owner, message);
+    const out = new Uint8Array(pk.length + sig.length);
+    out.set(pk);
+    out.set(sig, pk.length);
+    return out;
+  }
   if (m.family.toLowerCase() === c(ctx, "SlhDsaSha2_128sFamily").toLowerCase()) return signReserve(ctx.reserve, "slh128s", message);
   if (m.family.toLowerCase() === c(ctx, "SlhDsaSha2_256sNativeFamily").toLowerCase()) return signReserve(ctx.reserve, "slh256s", message);
   throw new Error(`no drill key for family ${m.family}`);
@@ -310,13 +324,13 @@ async function vaultModules(vault: Hex): Promise<ModuleT[]> {
 /** Withdraw from a Cutaway vault, signed by the chosen keys of the drill owner. */
 async function cutawayWithdraw(ctx: Ctx, vault: Hex, to: Hex, amount: bigint, signWith: ("main" | "reserve")[], label: string) {
   const mods = await vaultModules(vault);
-  const nonce = (await pub.readContract({ address: vault, abi: CutawayVaultAbi, functionName: "nonce" })) as bigint;
+  const id = keccak256(toHex(`${vault}-${to}-${amount}-${Date.now()}-${Math.random()}`));
   const deadline = BigInt(Math.floor(Date.now() / 1000) + 900);
   const msg = (await pub.readContract({
     address: vault,
     abi: CutawayVaultAbi,
     functionName: "withdrawMessage",
-    args: [ZERO, to, amount, nonce, deadline],
+    args: [ZERO, to, amount, id, deadline],
   })) as Hex;
   let reserveUsed = false;
   const sigs = mods.map((m) => {
@@ -327,7 +341,7 @@ async function cutawayWithdraw(ctx: Ctx, vault: Hex, to: Hex, amount: bigint, si
     }
     return "0x" as Hex;
   });
-  const data = encodeFunctionData({ abi: CutawayVaultAbi, functionName: "withdraw", args: [ZERO, to, amount, deadline, sigs] });
+  const data = encodeFunctionData({ abi: CutawayVaultAbi, functionName: "withdraw", args: [ZERO, to, amount, deadline, id, sigs] });
   return { label, ...(await relayCall(ctx, vault, data, { gas: 1_500_000n, broadcastReverts: true })) };
 }
 

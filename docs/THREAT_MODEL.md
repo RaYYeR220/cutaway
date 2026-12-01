@@ -29,7 +29,7 @@ Can produce ML-DSA-87 signatures for the owner's account key (a lattice break ke
 - Cannot change the policy (needs every live group), and cannot cancel a change the owner queued (that also needs every live group). The owner can always drop the lattice key.
 - Can queue a recovery with the MAIN key alone. It waits the recovery delay, and any live reserve key cancels it.
 - Can rotate the account's key on chain (rotation is authorised by the old key). That changes nothing in the vault: the MAIN module is pinned to the hash of the public key it was created with, and the owner's original key keeps working.
-- Each signed action carries its own id, so the forger's own actions never invalidate a signature the owner has already made.
+- Each signed text carries its own id and is used up by its hash, not by the id, so the forger's own actions never invalidate a signature the owner has already made, even when the forger copies the owner's id.
 - **Outcome: loss bounded by the daily limit until the break is proven or the owner acts, provided the owner cancels a hostile recovery within the recovery delay.** Tested by `invariant_lossBoundedByDailyLimit`, `invariant_keysNeverHandedToTheAttacker` and the drill's "silent" step.
 
 ### A3. Lattice forger, after the break is proven ("proven break")
@@ -44,7 +44,7 @@ Holds the owner's 24-word reserve phrase.
 
 ### A4b. Owner loses one group
 The QoreX device or the reserve sheet is gone, but not both.
-- The remaining group queues a recovery: a new policy, signed by one live key, that applies after the recovery delay (at least the policy delay, at most 30 days). Any live key of the group that did not sign it can cancel it in that time, so a thief holding one group cannot take the vault over from an owner who still holds the other.
+- The remaining group queues a recovery: a new policy, signed by one live key, that applies after the recovery delay (at least the policy delay and at least one hour, at most 30 days). Any live key of the group that did not sign it can cancel it in that time, so a thief holding one group cannot take the vault over from an owner who still holds the other.
 - If one person holds exactly one group and someone else holds the other, the vault cannot tell owner from thief: each can cancel the other's recovery, and each can take at most the daily limit per day.
 
 ### A5. Canary griefer
@@ -76,7 +76,7 @@ The SLH-DSA-SHA2-256s reserve is checked by a CosmWasm contract on the Native la
 | Policy changes wait `policyDelay`; only every live group cancels | `proposePolicy`, `cancelPolicy` | — |
 | Recoveries (one key) wait `recoveryDelay`; a live key of a group that did not sign cancels | `proposeRecovery`, `cancelPolicy` | — |
 | A policy with no live key is never applied | `applyPolicy` | every key of the new policy is cut away |
-| Replay protection: vault, id, deadline and chain id in every signed text | `withdrawMessage`, `policyMessage`, `recoveryMessage`, `cancelMessage` | id used, deadline passed |
+| Replay protection: vault, id, deadline and chain id in every signed text; each text is used once, by its hash | `withdrawMessage`, `policyMessage`, `recoveryMessage`, `cancelMessage`, `used` | text already used, deadline passed |
 | Inactive precompile or bridge returns empty or malformed data | `QorePrecompiles` bounds-checked parsing | treated as "not verified" / "not usable" |
 
 ## Not claimed
@@ -86,7 +86,6 @@ The SLH-DSA-SHA2-256s reserve is checked by a CosmWasm contract on the Native la
 - **SLH-DSA-SHA2-128s is NIST category 1.** The EVM has no SHA-512 precompile, which the larger parameter sets need, so the EVM reserve uses the 128-bit set. The Native-lane reserve uses SHA2-256s (category 5).
 - **The SLH-DSA implementations are not externally audited.** The Solidity verifier passes all 28 NIST ACVP SLH-DSA-SHA2-128s sigVer cases we used and cross-checks against @noble/post-quantum; the CosmWasm verifier wraps the RustCrypto `slh-dsa` crate and is tested against the same kinds of vectors. Neither replaces an audit.
 - **Reserve phrase custody is on the owner.** If the phrase and the account key are both lost, nothing can recover the vault.
-- **Recovery trades safety for liveness.** A thief with one group can queue a recovery; it takes effect unless the owner cancels it within the recovery delay. A recovery delay of zero lets any single key take the vault over at once.
+- **Recovery trades safety for liveness.** A thief with one group can queue a recovery; it takes effect unless the owner cancels it within the recovery delay. The delay is at least one hour by contract; the app proposes seven times the policy delay.
 - **The daily limit runs by UTC calendar day.** One key can spend a day's limit just before midnight and the next day's just after.
-- **Ids are chosen by the signer.** Anyone holding one live key who sees the owner's transaction before it lands can use the same id first; the owner's transaction then reverts with `IdUsed` and the owner signs again with a new id. This delays the owner; it moves nothing beyond the daily limit.
 - **Testnet only.** QoreChain's PQC precompiles are not active on mainnet yet.
