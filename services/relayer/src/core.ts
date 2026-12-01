@@ -128,10 +128,15 @@ export function send(ctx: Ctx, to: Hex, data: Hex, opts: { value?: bigint; gas?:
   return serial(async () => {
     await ensureWindow(ctx);
     let reason: string | undefined;
+    let gas: bigint;
     try {
-      await pub.call({ account: ctx.wallet.account!, to, data, value: opts.value });
+      // QoreChain charges at least half the gas limit (feemarket min_gas_multiplier 0.5), so the
+      // limit follows the estimate closely instead of a generous constant.
+      const est = await pub.estimateGas({ account: ctx.wallet.account!, to, data, value: opts.value });
+      gas = (est * 13n) / 10n + 20_000n;
     } catch (e: any) {
       reason = decodeReason(e);
+      gas = opts.gas ?? 800_000n; // the call reverts: enough gas to reach the refusal, no more
     }
     const hash = await ctx.wallet.sendTransaction({
       account: ctx.wallet.account!,
@@ -139,7 +144,7 @@ export function send(ctx: Ctx, to: Hex, data: Hex, opts: { value?: bigint; gas?:
       to,
       data,
       value: opts.value ?? 0n,
-      gas: opts.gas ?? 3_000_000n,
+      gas,
     });
     const r = await pub.waitForTransactionReceipt({ hash, timeout: 120_000 });
     return {
@@ -302,7 +307,7 @@ async function cutawayWithdraw(ctx: Ctx, vault: Hex, to: Hex, amount: bigint, si
     return "0x" as Hex;
   });
   const data = encodeFunctionData({ abi: CutawayVaultAbi, functionName: "withdraw", args: [ZERO, to, amount, deadline, sigs] });
-  return { label, ...(await relayCall(ctx, vault, data, { gas: 6_000_000n })) };
+  return { label, ...(await relayCall(ctx, vault, data, { gas: 1_500_000n })) };
 }
 
 /** The workshop vault: raw ML-DSA-87 over its own message, by the owner's (forged) key. */
