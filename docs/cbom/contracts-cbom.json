@@ -1,0 +1,443 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:5b4a9e10-7473-5532-9081-7498759e844d",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-01T17:11:21Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "supplier": {
+            "name": "QoreChain Association"
+          },
+          "name": "qorescan",
+          "version": "0.1.0",
+          "externalReferences": [
+            {
+              "type": "vcs",
+              "url": "https://github.com/qorechain/qorescan"
+            }
+          ]
+        }
+      ]
+    },
+    "component": {
+      "type": "platform",
+      "bom-ref": "target",
+      "name": "Solidity sources"
+    },
+    "properties": [
+      {
+        "name": "qorescan:disclaimer",
+        "value": "QoreScan output is an inventory aid. It is not a certification, an audit or a legal opinion, and it does not establish conformity with any regulation or standard."
+      },
+      {
+        "name": "qorescan:solidity:files",
+        "value": "15"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ecdsa-secp256k1",
+      "name": "ECDSA secp256k1",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "families/Secp256k1Family.sol",
+            "line": 5,
+            "symbol": "import",
+            "additionalContext": "imports @openzeppelin/contracts/utils/cryptography/ECDSA.sol"
+          },
+          {
+            "location": "families/Secp256k1Family.sol",
+            "line": 28,
+            "symbol": "ECDSA.recover",
+            "additionalContext": "ECDSA library recovery"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "curve": "secp256k1",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "qorescan:classification",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "qorescan:transition",
+          "value": "Deprecated after 2030, disallowed after 2035 (NIST IR 8547)"
+        },
+        {
+          "name": "qorescan:standard",
+          "value": "SEC 2 curve, ECDSA per FIPS 186-5"
+        },
+        {
+          "name": "qorescan:family",
+          "value": "ECDSA"
+        },
+        {
+          "name": "qorescan:algorithm-note",
+          "value": "IR 8547 schedules the ECDSA family; QoreScan applies that schedule to every curve in the family."
+        },
+        {
+          "name": "qorescan:source",
+          "value": "solidity"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/keccak-256",
+      "name": "Keccak-256",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "BreakRegistry.sol",
+            "line": 145,
+            "symbol": "keccak256",
+            "additionalContext": "Keccak-256 hash"
+          },
+          {
+            "location": "CutawayFactory.sol",
+            "line": 39,
+            "symbol": "keccak256",
+            "additionalContext": "Keccak-256 hash"
+          },
+          {
+            "location": "CutawayFactory.sol",
+            "line": 70,
+            "symbol": "keccak256",
+            "additionalContext": "Keccak-256 hash"
+          },
+          {
+            "location": "CutawayFactory.sol",
+            "line": 93,
+            "symbol": "keccak256",
+            "additionalContext": "Keccak-256 hash"
+          },
+          {
+            "location": "CutawayFactory.sol",
+            "line": 97,
+            "symbol": "keccak256",
+            "additionalContext": "Keccak-256 hash"
+          },
+          {
+            "location": "CutawayFactory.sol",
+            "line": 105,
+            "symbol": "keccak256",
+            "additionalContext": "Keccak-256 hash"
+          },
+          {
+            "location": "CutawayVault.sol",
+            "line": 188,
+            "symbol": "keccak256",
+            "additionalContext": "Keccak-256 hash"
+          },
+          {
+            "location": "families/MlDsa87AccountFamily.sol",
+            "line": 14,
+            "symbol": "keccak256",
+            "additionalContext": "Keccak-256 hash"
+          },
+          {
+            "location": "families/MlDsa87Family.sol",
+            "line": 11,
+            "symbol": "keccak256",
+            "additionalContext": "Keccak-256 hash"
+          },
+          {
+            "location": "families/Secp256k1Family.sol",
+            "line": 12,
+            "symbol": "keccak256",
+            "additionalContext": "Keccak-256 hash"
+          },
+          {
+            "location": "families/Secp256k1Family.sol",
+            "line": 28,
+            "symbol": "keccak256",
+            "additionalContext": "Keccak-256 hash"
+          },
+          {
+            "location": "families/SlhDsaNativeFamily.sol",
+            "line": 31,
+            "symbol": "keccak256",
+            "additionalContext": "Keccak-256 hash"
+          },
+          {
+            "location": "families/SlhDsaSha2_128sFamily.sol",
+            "line": 12,
+            "symbol": "keccak256",
+            "additionalContext": "Keccak-256 hash"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "parameterSetIdentifier": "256",
+          "cryptoFunctions": [
+            "digest"
+          ],
+          "classicalSecurityLevel": 128
+        }
+      },
+      "properties": [
+        {
+          "name": "qorescan:classification",
+          "value": "symmetric"
+        },
+        {
+          "name": "qorescan:transition",
+          "value": "Not a NIST-standardised algorithm; not scheduled by NIST IR 8547"
+        },
+        {
+          "name": "qorescan:standard",
+          "value": "Keccak submission padding (as used by Ethereum), not FIPS 202"
+        },
+        {
+          "name": "qorescan:family",
+          "value": "Keccak"
+        },
+        {
+          "name": "qorescan:source",
+          "value": "solidity"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ml-dsa-87",
+      "name": "ML-DSA-87",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "drill/QDayVault.sol",
+            "line": 29,
+            "symbol": "pqcVerify",
+            "additionalContext": "QoreChain pqcVerify precompile (0x0A01): ML-DSA-87 signature verification"
+          },
+          {
+            "location": "drill/QDayVault.sol",
+            "line": 30,
+            "symbol": "pqcKeyStatus",
+            "additionalContext": "QoreChain pqcKeyStatus precompile (0x0A02): reads an account's registered ML-DSA-87 key"
+          },
+          {
+            "location": "drill/QDayVault.sol",
+            "line": 60,
+            "symbol": "pqcKeyStatus",
+            "additionalContext": "QoreChain pqcKeyStatus precompile (0x0A02): reads an account's registered ML-DSA-87 key"
+          },
+          {
+            "location": "drill/QDayVault.sol",
+            "line": 65,
+            "symbol": "pqcVerify",
+            "additionalContext": "QoreChain pqcVerify precompile (0x0A01): ML-DSA-87 signature verification"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "87",
+          "cryptoFunctions": [
+            "keygen",
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 5
+        },
+        "oid": "2.16.840.1.101.3.4.3.19"
+      },
+      "properties": [
+        {
+          "name": "qorescan:classification",
+          "value": "post-quantum"
+        },
+        {
+          "name": "qorescan:transition",
+          "value": "Not scheduled for deprecation by NIST IR 8547"
+        },
+        {
+          "name": "qorescan:standard",
+          "value": "FIPS 204"
+        },
+        {
+          "name": "qorescan:family",
+          "value": "ML-DSA"
+        },
+        {
+          "name": "qorescan:source",
+          "value": "solidity"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/sha-256",
+      "name": "SHA-256",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "families/SlhDsaNativeFamily.sol",
+            "line": 32,
+            "symbol": "sha256",
+            "additionalContext": "SHA-256 (precompile 0x02)"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "parameterSetIdentifier": "256",
+          "cryptoFunctions": [
+            "digest"
+          ],
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 2
+        },
+        "oid": "2.16.840.1.101.3.4.2.1"
+      },
+      "properties": [
+        {
+          "name": "qorescan:classification",
+          "value": "symmetric"
+        },
+        {
+          "name": "qorescan:transition",
+          "value": "Not scheduled for deprecation by NIST IR 8547"
+        },
+        {
+          "name": "qorescan:standard",
+          "value": "FIPS 180-4"
+        },
+        {
+          "name": "qorescan:family",
+          "value": "SHA-2"
+        },
+        {
+          "name": "qorescan:source",
+          "value": "solidity"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lib/openzeppelin/ECDSA",
+      "group": "@openzeppelin/contracts",
+      "name": "ECDSA",
+      "purl": "pkg:npm/%40openzeppelin/contracts",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "families/Secp256k1Family.sol",
+            "line": 5,
+            "symbol": "import",
+            "additionalContext": "imports @openzeppelin/contracts/utils/cryptography/ECDSA.sol"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/slh-dsa-sha2-128s",
+      "name": "SLH-DSA-SHA2-128s",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "SLH-DSA-SHA2-128s",
+          "nistQuantumSecurityLevel": 1,
+          "cryptoFunctions": [
+            "verify"
+          ]
+        },
+        "oid": "2.16.840.1.101.3.4.3.20"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "slh/SlhDsaSha2_128s.sol"
+          },
+          {
+            "location": "families/SlhDsaSha2_128sFamily.sol"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cutaway:added-by",
+          "value": "hand: QoreScan 0.1.0 does not detect SLH-DSA in Solidity"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/slh-dsa-sha2-256s",
+      "name": "SLH-DSA-SHA2-256s",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "SLH-DSA-SHA2-256s",
+          "nistQuantumSecurityLevel": 5,
+          "cryptoFunctions": [
+            "verify"
+          ]
+        },
+        "oid": "2.16.840.1.101.3.4.3.24"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "families/SlhDsaNativeFamily.sol (verified by native/slh-verifier on the Native lane)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cutaway:added-by",
+          "value": "hand: QoreScan 0.1.0 does not detect SLH-DSA in Solidity"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "target",
+      "dependsOn": [
+        "crypto/algorithm/ecdsa-secp256k1",
+        "crypto/algorithm/keccak-256",
+        "crypto/algorithm/ml-dsa-87",
+        "crypto/algorithm/sha-256",
+        "lib/openzeppelin/ECDSA"
+      ]
+    },
+    {
+      "ref": "lib/openzeppelin/ECDSA",
+      "provides": [
+        "crypto/algorithm/ecdsa-secp256k1"
+      ]
+    }
+  ]
+}
