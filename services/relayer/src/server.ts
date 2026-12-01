@@ -17,7 +17,8 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { encodeFunctionData, parseEther, toFunctionSelector, type Hex } from "viem";
 import { CutawayFactoryAbi, CutawayRouterAbi, CutawayVaultAbi, BreakRegistryAbi } from "@cutaway/sdk/abi";
-import { createDrill, drillBalances, getDrill, makeCtx, nativeVerifierReady, pub, relayCall, runStep, send, type Ctx } from "./core.ts";
+import { createDrill, drillBalances, getDrill, makeCtx, nativeVerifierReady, pub, relayCall, runStep, send, WouldRevert, type Ctx } from "./core.ts";
+import { balanceUqor } from "@cutaway/sdk/qore";
 
 const ctx: Ctx = await makeCtx();
 const app = new Hono();
@@ -33,7 +34,22 @@ function allow(ip: string, perHour: number): boolean {
   hits.set(ip, list);
   return true;
 }
-const ipOf = (c: any) => c.req.header("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
+// Cloud Run appends the address it saw to X-Forwarded-For; anything before it is client-supplied.
+const ipOf = (c: any) => c.req.header("x-forwarded-for")?.split(",").pop()?.trim() || "local";
+
+// A day's budget for the shared relayer, and an hourly cap on drills from everyone together.
+const DAILY_CAP_UQOR = BigInt(Math.round(Number(process.env.RELAYER_DAILY_CAP_QOR ?? "25") * 1e6));
+let budgetDay = "";
+let budgetStart = 0n;
+async function withinBudget(): Promise<boolean> {
+  const day = new Date().toISOString().slice(0, 10);
+  const bal = await balanceUqor(ctx.relayer.cosmos);
+  if (day !== budgetDay) {
+    budgetDay = day;
+    budgetStart = bal;
+  }
+  return budgetStart - bal < DAILY_CAP_UQOR;
+}
 
 const ALLOWED_SELECTORS = new Set(
   (
@@ -56,6 +72,8 @@ app.get("/api/config", async (c) => {
 
 app.post("/api/drills", async (c) => {
   if (!allow(ipOf(c), 6)) return c.json({ error: "Too many drills from this address this hour" }, 429);
+  if (!allow("all-drills", 20)) return c.json({ error: "The drill is busy; try again in a few minutes" }, 429);
+  if (!(await withinBudget())) return c.json({ error: "Today's relayer budget is spent; the recorded runs are in the README" }, 503);
   const d = await createDrill(ctx, parseEther(process.env.DRILL_EACH_QOR ?? "0.3"));
   return c.json({ drill: d, balances: await drillBalances(d) });
 });
@@ -75,6 +93,7 @@ app.get("/api/drills/:id", async (c) => {
 
 app.post("/api/relay", async (c) => {
   if (!allow(ipOf(c), 30)) return c.json({ error: "Slow down" }, 429);
+  if (!(await withinBudget())) return c.json({ error: "Today's relayer budget is spent" }, 503);
   const { target, data } = (await c.req.json()) as { target: Hex; data: Hex };
   if (!ALLOWED_SELECTORS.has(data.slice(0, 10))) return c.json({ error: "Only signed vault and registry actions are relayed" }, 400);
   const known = await pub.readContract({ address: ctx.d.contracts.CutawayRouter.address, abi: CutawayRouterAbi, functionName: "isKnown", args: [target] });
@@ -90,7 +109,10 @@ app.post("/api/create", async (c) => {
   return c.json(await send(ctx, ctx.d.contracts.CutawayFactory.address, data, { gas: 10_000_000n }));
 });
 
-app.onError((err, c) => c.json({ error: err.message.split("\n")[0] }, 500));
+app.onError((err, c) => {
+  if (err instanceof WouldRevert) return c.json({ error: `Refused before sending: ${err.message}`, reason: err.message }, 400);
+  return c.json({ error: err.message.split("\n")[0] }, 500);
+});
 
 const port = Number(process.env.PORT ?? 8787);
 serve({ fetch: app.fetch, port });

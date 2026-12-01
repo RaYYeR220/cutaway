@@ -120,11 +120,20 @@ export interface TxOutcome {
   url: string;
 }
 
+/** Thrown when a user-submitted call would revert; nothing is broadcast. */
+export class WouldRevert extends Error {}
+
 /**
- * Sends a call. A call expected to fail is still sent with a fixed gas limit, so the refusal is a
- * real reverted transaction anyone can look up, and its reason is read with eth_call first.
+ * Sends a call. Drill steps set `broadcastReverts`: a call expected to fail is still sent with a
+ * bounded gas limit, so the refusal is a real reverted transaction anyone can look up. Calls that
+ * come from users are never broadcast when eth_call says they revert.
  */
-export function send(ctx: Ctx, to: Hex, data: Hex, opts: { value?: bigint; gas?: bigint } = {}): Promise<TxOutcome> {
+export function send(
+  ctx: Ctx,
+  to: Hex,
+  data: Hex,
+  opts: { value?: bigint; gas?: bigint; broadcastReverts?: boolean } = {},
+): Promise<TxOutcome> {
   return serial(async () => {
     await ensureWindow(ctx);
     let reason: string | undefined;
@@ -142,6 +151,7 @@ export function send(ctx: Ctx, to: Hex, data: Hex, opts: { value?: bigint; gas?:
         reason = decodeReason(callErr);
       }
       reason ??= decodeReason(e);
+      if (!opts.broadcastReverts) throw new WouldRevert(reason);
       gas = opts.gas ?? 800_000n; // the call reverts: enough gas to reach the refusal, no more
     }
     const hash = await ctx.wallet.sendTransaction({
@@ -177,7 +187,12 @@ function decodeReason(e: any): string {
   return (e?.shortMessage ?? e?.message ?? "reverted").split("\n")[0];
 }
 
-export function relayCall(ctx: Ctx, target: Hex, data: Hex, opts: { value?: bigint; gas?: bigint } = {}): Promise<TxOutcome> {
+export function relayCall(
+  ctx: Ctx,
+  target: Hex,
+  data: Hex,
+  opts: { value?: bigint; gas?: bigint; broadcastReverts?: boolean } = {},
+): Promise<TxOutcome> {
   const routerData = encodeFunctionData({ abi: CutawayRouterAbi, functionName: "relay", args: [target, data] });
   return send(ctx, ctx.d.contracts.CutawayRouter.address, routerData, opts);
 }
@@ -313,7 +328,7 @@ async function cutawayWithdraw(ctx: Ctx, vault: Hex, to: Hex, amount: bigint, si
     return "0x" as Hex;
   });
   const data = encodeFunctionData({ abi: CutawayVaultAbi, functionName: "withdraw", args: [ZERO, to, amount, deadline, sigs] });
-  return { label, ...(await relayCall(ctx, vault, data, { gas: 1_500_000n })) };
+  return { label, ...(await relayCall(ctx, vault, data, { gas: 1_500_000n, broadcastReverts: true })) };
 }
 
 /** The workshop vault: raw ML-DSA-87 over its own message, by the owner's (forged) key. */
@@ -322,7 +337,7 @@ async function controlWithdraw(ctx: Ctx, vault: Hex, to: Hex, amount: bigint, la
   const msg = (await pub.readContract({ address: vault, abi: QDayVaultAbi, functionName: "withdrawalMessage", args: [to, amount, nonce] })) as Hex;
   const sig = pqcSign(ctx.owner.pqc.secretKey, hexBytes(msg));
   const data = encodeFunctionData({ abi: QDayVaultAbi, functionName: "withdraw", args: [to, amount, toHex(sig)] });
-  return { label, ...(await relayCall(ctx, vault, data, { gas: 2_000_000n })) };
+  return { label, ...(await relayCall(ctx, vault, data, { gas: 2_000_000n, broadcastReverts: true })) };
 }
 
 export async function balance(addr: Hex): Promise<bigint> {
@@ -343,7 +358,7 @@ export async function runStep(ctx: Ctx, id: number, step: string): Promise<Drill
     const claimant = ctx.relayer.evm as Hex;
     const msg = (await pub.readContract({ address: d.registry, abi: BreakRegistryAbi, functionName: "claimMessage", args: [alg, claimant] })) as Hex;
     const data = encodeFunctionData({ abi: BreakRegistryAbi, functionName: "claim", args: [alg, claimant, toHex(drillForgeMlDsa(hexBytes(msg)))] });
-    txs.push({ label: "Proof of break: forged signature for the ML-DSA-87 canary", ...(await relayCall(ctx, d.registry, data, { gas: 3_000_000n })) });
+    txs.push({ label: "Proof of break: forged signature for the ML-DSA-87 canary", ...(await relayCall(ctx, d.registry, data, { gas: 3_000_000n, broadcastReverts: true })) });
   } else if (step === "after") {
     txs.push(await cutawayWithdraw(ctx, d.mainOnly, DRILL_ATTACKER, await balance(d.mainOnly), ["main"], "B · no reserve, forged key after the proof"));
     txs.push(await cutawayWithdraw(ctx, d.cutaway, DRILL_ATTACKER, 1n, ["main"], "C · Cutaway, forged key after the proof"));
