@@ -15,6 +15,9 @@ We ran the bundle of core contracts (`CutawayVault`, `CutawayFactory`, `BreakReg
 | Stage | Score | Findings | Report |
 |---|---|---|---|
 | 1 | 82/100 | 1 High, 2 Medium, 1 Low, 1 Info | [docs/audit/qcai-stage1.pdf](audit/qcai-stage1.pdf) |
+| 2, after the fixes below | 82/100 | the same five headings, worded more generally | [docs/audit/qcai-stage2.pdf](audit/qcai-stage2.pdf) |
+
+Stage 2 ran on the code as deployed, after `85364c4`. It raised no new issue, and repeated the five headings of stage 1 as general advice ("ensure that recovery proposals are properly authorized", "add explicit checks for return values"). We checked each one again against the new code; the answers below still hold. Read the score for what it is: a heuristic pass that names the risky areas of a contract (single-key recovery, limit arithmetic, external calls, loops, permissionless calls), not a proof that each one is exploitable. That is why every finding below carries our verdict and the test that backs it.
 
 What we did with each stage 1 finding:
 

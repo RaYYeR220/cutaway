@@ -1,0 +1,684 @@
+%PDF-1.3
+%ºß¬à
+3 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 4 0 R
+>>
+endobj
+4 0 obj
+<<
+/Length 8480
+>>
+stream
+0.5670000000000001 w
+0 G
+BT
+/F1 22 Tf
+25.2999999999999972 TL
+0.063 0.725 0.506 rg
+39.6850393700787407 785.1970866141732586 Td
+(QoreChain AI) Tj
+ET
+BT
+/F1 16 Tf
+18.3999999999999986 TL
+0.157 g
+39.6850393700787407 756.8506299212598378 Td
+(Security Audit Report) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.392 g
+39.6850393700787407 728.5041732283464171 Td
+(Generated: 12/2/2026, 5:08:03 PM) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.392 g
+39.6850393700787407 714.3309448818897636 Td
+(Contract Name: Cutaway core) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.392 g
+39.6850393700787407 700.15771653543311 Td
+(Blockchain: ethereum) Tj
+ET
+0.78 G
+39.6850393700787407 685.9844881889763428 m
+555.5905511811024553 685.9844881889763428 l
+S
+BT
+/F1 12 Tf
+13.7999999999999989 TL
+0. g
+39.6850393700787407 657.6380314960629221 Td
+(Audit Overview) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0. g
+39.6850393700787407 629.291574803149615 Td
+(Overall Security Score: 82/100) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0. g
+39.6850393700787407 615.1183464566928478 Td
+(Risk Level: HIGH) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0. g
+39.6850393700787407 600.9451181102361943 Td
+(Quantum Readiness: not scored for this setting) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0. g
+39.6850393700787407 586.7718897637794271 Td
+(Total Vulnerabilities: 5) Tj
+ET
+BT
+/F1 12 Tf
+13.7999999999999989 TL
+0. g
+39.6850393700787407 544.2522047244094665 Td
+(Executive Summary) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.235 g
+39.6850393700787407 515.9057480314959321 Td
+(This audit identified several high and medium severity issues in the Cutaway core contracts. The primary concerns) Tj
+T* (include potential privilege escalation through the recovery mechanism, integer safety issues in daily limit) Tj
+T* (calculations, and unchecked return values from external calls. Additionally, there are medium severity issues related) Tj
+T* (to unbounded loops and potential front-running vulnerabilities. Overall, the contracts demonstrate good security) Tj
+T* (practices with proper use of ReentrancyGuard and SafeERC20, but require improvements in access control and) Tj
+T* (error handling.) Tj
+ET
+0.78 G
+0.5670000000000001 w
+0.78 G
+0.5670000000000001 w
+0.06 0.73 0.51 rg
+0.78 G
+0. w
+0.06 0.73 0.51 rg
+40. 402.5199212598424765 80.0308144834761492 -21.4999999999999964 re
+f
+BT
+/F2 10 Tf
+11.5 TL
+1. g
+45. 389.0199212598424765 Td
+(Vulnerability) Tj
+ET
+0.06 0.73 0.51 rg
+0.78 G
+0. w
+0.06 0.73 0.51 rg
+120.0308144834761492 402.5199212598424765 48.6000000000000014 -21.4999999999999964 re
+f
+BT
+/F2 10 Tf
+11.5 TL
+1. g
+125.030814483476135 389.0199212598424765 Td
+(Severity) Tj
+ET
+0.06 0.73 0.51 rg
+0.78 G
+0. w
+0.06 0.73 0.51 rg
+168.6308144834761436 402.5199212598424765 151.6600000000000534 -21.4999999999999964 re
+f
+BT
+/F2 10 Tf
+11.5 TL
+1. g
+173.6308144834761436 389.0199212598424765 Td
+(Location) Tj
+ET
+0.06 0.73 0.51 rg
+0.78 G
+0. w
+0.06 0.73 0.51 rg
+320.290814483476197 402.5199212598424765 234.9891855163849925 -21.4999999999999964 re
+f
+BT
+/F2 10 Tf
+11.5 TL
+1. g
+325.290814483476197 389.0199212598424765 Td
+(Recommendation) Tj
+ET
+0.78 G
+0.5670000000000001 w
+0.96 g
+0.78 G
+0. w
+0.96 g
+40. 381.0199212598424765 80.0308144834761492 -61.75 re
+f
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.314 g
+45. 368.3699212598424992 Td
+(Potential) Tj
+T* (Privilege) Tj
+T* (Escalation via) Tj
+T* (Recovery) Tj
+T* (Mechanism) Tj
+ET
+0.96 g
+0.78 G
+0. w
+0.96 g
+120.0308144834761492 381.0199212598424765 48.6000000000000014 -61.75 re
+f
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.314 g
+125.030814483476135 368.3699212598424992 Td
+(HIGH) Tj
+ET
+0.96 g
+0.78 G
+0. w
+0.96 g
+168.6308144834761436 381.0199212598424765 151.6600000000000534 -61.75 re
+f
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.314 g
+173.6308144834761436 368.3699212598424992 Td
+(CutawayVault.sol:proposeRecovery) Tj
+ET
+0.96 g
+0.78 G
+0. w
+0.96 g
+320.290814483476197 381.0199212598424765 234.9891855163849925 -61.75 re
+f
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.314 g
+325.290814483476197 368.3699212598424992 Td
+(Implement additional checks to ensure that recovery) Tj
+T* (proposals are properly authorized and that the recovery) Tj
+T* (delay provides sufficient protection against unauthorized) Tj
+T* (access.) Tj
+ET
+1. g
+0.78 G
+0. w
+1. g
+40. 319.2699212598424765 80.0308144834761492 -41.0499999999999972 re
+f
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.314 g
+45. 306.6199212598424992 Td
+(Potential) Tj
+T* (Overflow in Daily) Tj
+T* (Limit Calculation) Tj
+ET
+1. g
+0.78 G
+0. w
+1. g
+120.0308144834761492 319.2699212598424765 48.6000000000000014 -41.0499999999999972 re
+f
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.314 g
+125.030814483476135 306.6199212598424992 Td
+(MEDIUM) Tj
+ET
+1. g
+0.78 G
+0. w
+1. g
+168.6308144834761436 319.2699212598424765 151.6600000000000534 -41.0499999999999972 re
+f
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.314 g
+173.6308144834761436 306.6199212598424992 Td
+(CutawayVault.sol:remainingToday) Tj
+ET
+1. g
+0.78 G
+0. w
+1. g
+320.290814483476197 319.2699212598424765 234.9891855163849925 -41.0499999999999972 re
+f
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.314 g
+325.290814483476197 306.6199212598424992 Td
+(Ensure that all arithmetic operations are checked for) Tj
+T* (overflow conditions, especially in functions that perform) Tj
+T* (calculations involving user-controlled values.) Tj
+ET
+0.96 g
+0.78 G
+0. w
+0.96 g
+40. 278.2199212598424651 80.0308144834761492 -51.3999999999999986 re
+f
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.314 g
+45. 265.5699212598425447 Td
+(Unchecked) Tj
+T* (Return Values) Tj
+T* (from External) Tj
+T* (Calls) Tj
+ET
+0.96 g
+0.78 G
+0. w
+0.96 g
+120.0308144834761492 278.2199212598424651 48.6000000000000014 -51.3999999999999986 re
+f
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.314 g
+125.030814483476135 265.5699212598425447 Td
+(MEDIUM) Tj
+ET
+0.96 g
+0.78 G
+0. w
+0.96 g
+168.6308144834761436 278.2199212598424651 151.6600000000000534 -51.3999999999999986 re
+f
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.314 g
+173.6308144834761436 265.5699212598425447 Td
+(CutawayVault.sol:withdraw) Tj
+ET
+0.96 g
+0.78 G
+0. w
+0.96 g
+320.290814483476197 278.2199212598424651 234.9891855163849925 -51.3999999999999986 re
+f
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.314 g
+325.290814483476197 265.5699212598425447 Td
+(Add explicit checks for return values from external calls) Tj
+T* (to ensure proper error handling and to provide more) Tj
+T* (informative error messages.) Tj
+ET
+1. g
+0.78 G
+0. w
+1. g
+40. 226.819921259842431 80.0308144834761492 -41.0499999999999972 re
+f
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.314 g
+45. 214.1699212598424538 Td
+(Unbounded Loop) Tj
+T* (in `_authorise`) Tj
+T* (Function) Tj
+ET
+1. g
+0.78 G
+0. w
+1. g
+120.0308144834761492 226.819921259842431 48.6000000000000014 -41.0499999999999972 re
+f
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.314 g
+125.030814483476135 214.1699212598424538 Td
+(LOW) Tj
+ET
+1. g
+0.78 G
+0. w
+1. g
+168.6308144834761436 226.819921259842431 151.6600000000000534 -41.0499999999999972 re
+f
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.314 g
+173.6308144834761436 214.1699212598424538 Td
+(CutawayVault.sol:_authorise) Tj
+ET
+1. g
+0.78 G
+0. w
+1. g
+320.290814483476197 226.819921259842431 234.9891855163849925 -41.0499999999999972 re
+f
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.314 g
+325.290814483476197 214.1699212598424538 Td
+(Consider adding gas metering or limiting the number of) Tj
+T* (iterations in the loop to prevent excessive gas) Tj
+T* (consumption.) Tj
+ET
+0.96 g
+0.78 G
+0. w
+0.96 g
+40. 185.7699212598424197 80.0308144834761492 -51.3999999999999986 re
+f
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.314 g
+45. 173.1199212598424992 Td
+(Potential) Tj
+T* (Front-Running) Tj
+T* (Vulnerability in) Tj
+T* (Policy Application) Tj
+ET
+0.96 g
+0.78 G
+0. w
+0.96 g
+120.0308144834761492 185.7699212598424197 48.6000000000000014 -51.3999999999999986 re
+f
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.314 g
+125.030814483476135 173.1199212598424992 Td
+(INFO) Tj
+ET
+0.96 g
+0.78 G
+0. w
+0.96 g
+168.6308144834761436 185.7699212598424197 151.6600000000000534 -51.3999999999999986 re
+f
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.314 g
+173.6308144834761436 173.1199212598424992 Td
+(CutawayVault.sol:applyPolicy) Tj
+ET
+0.96 g
+0.78 G
+0. w
+0.96 g
+320.290814483476197 185.7699212598424197 234.9891855163849925 -51.3999999999999986 re
+f
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.314 g
+325.290814483476197 173.1199212598424992 Td
+(No immediate action required, but consider) Tj
+T* (implementing additional safeguards if front-running) Tj
+T* (becomes a concern in practice.) Tj
+ET
+0.78 G
+0.5670000000000001 w
+0.78 G
+0. w
+0.78 G
+0.5670000000000001 w
+0.78 G
+0.5670000000000001 w
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.588 g
+227.5977952755905562 19.8427559055116944 Td
+(Page 1 of 1 - Powered by QoreChain AI) Tj
+ET
+endstream
+endobj
+1 0 obj
+<</Type /Pages
+/Kids [3 0 R ]
+/Count 1
+>>
+endobj
+5 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+6 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+7 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-Oblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+8 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-BoldOblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+9 0 obj
+<<
+/Type /Font
+/BaseFont /Courier
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+10 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+11 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-Oblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+12 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-BoldOblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+13 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Roman
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+14 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+15 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Italic
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+16 0 obj
+<<
+/Type /Font
+/BaseFont /Times-BoldItalic
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+17 0 obj
+<<
+/Type /Font
+/BaseFont /ZapfDingbats
+/Subtype /Type1
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+18 0 obj
+<<
+/Type /Font
+/BaseFont /Symbol
+/Subtype /Type1
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+2 0 obj
+<<
+/ProcSet [/PDF /Text /ImageB /ImageC /ImageI]
+/Font <<
+/F1 5 0 R
+/F2 6 0 R
+/F3 7 0 R
+/F4 8 0 R
+/F5 9 0 R
+/F6 10 0 R
+/F7 11 0 R
+/F8 12 0 R
+/F9 13 0 R
+/F10 14 0 R
+/F11 15 0 R
+/F12 16 0 R
+/F13 17 0 R
+/F14 18 0 R
+>>
+/XObject <<
+>>
+>>
+endobj
+19 0 obj
+<<
+/Producer (jsPDF 4.0.0)
+/CreationDate (D:20261202170803+01'00')
+>>
+endobj
+20 0 obj
+<<
+/Type /Catalog
+/Pages 1 0 R
+/OpenAction [3 0 R /FitH null]
+/PageLayout /OneColumn
+>>
+endobj
+xref
+0 21
+0000000000 65535 f 
+0000008684 00000 n 
+0000010501 00000 n 
+0000000015 00000 n 
+0000000152 00000 n 
+0000008741 00000 n 
+0000008866 00000 n 
+0000008996 00000 n 
+0000009129 00000 n 
+0000009266 00000 n 
+0000009389 00000 n 
+0000009518 00000 n 
+0000009650 00000 n 
+0000009786 00000 n 
+0000009914 00000 n 
+0000010041 00000 n 
+0000010170 00000 n 
+0000010303 00000 n 
+0000010405 00000 n 
+0000010749 00000 n 
+0000010835 00000 n 
+trailer
+<<
+/Size 21
+/Root 20 0 R
+/Info 19 0 R
+/ID [ <FC6E8C2EA608444576F95F6C1847E49D> <FC6E8C2EA608444576F95F6C1847E49D> ]
+>>
+startxref
+10939
+%%EOF
