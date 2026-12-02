@@ -639,6 +639,46 @@ contract CutawayVaultTest is CutawayBase {
         _assertOnlyThisMainKeyWorks(newPk);
     }
 
+    function test_recoveryVoidedWhenItsSigningAlgorithmBreaks() public {
+        // A forger with the lattice key queues a recovery; the lattice break is proven during the
+        // delay. The forged signature counts for nothing, so the recovery cannot apply.
+        CutawayVault.Policy memory p = _policyWithLimit(3 ether);
+        _recover(p, true, false);
+        assertEq(vault.recoveryKeys(), 1);
+        _breakLattice(address(1));
+        vm.warp(block.timestamp + 7 days);
+        vm.expectRevert(CutawayVault.RecoveryVoided.selector);
+        vault.applyPolicy(p);
+        // The reserve clears it.
+        deadline = uint64(block.timestamp + 1 hours);
+        _cancel(false, true);
+        assertEq(vault.pendingPolicyHash(), bytes32(0));
+        assertEq(vault.recoveryKeys(), 0);
+    }
+
+    function test_reserveRecoveryStillAppliesAfterLatticeBreak() public {
+        CutawayVault.Policy memory p = _policyWithLimit(3 ether);
+        _recover(p, false, true);
+        assertEq(vault.recoveryKeys(), 4); // key 2, the SLH-DSA-SHA2-128s reserve
+        _breakLattice(address(1));
+        vm.warp(block.timestamp + 7 days);
+        vault.applyPolicy(p);
+        assertEq(vault.dailyLimit(address(0)), 3 ether);
+        assertEq(vault.recoveryKeys(), 0);
+    }
+
+    function test_normalChangeIsNotSubjectToRecoveryCheck() public {
+        // A normal change was signed by every live group; a later break of one group's algorithm
+        // leaves it to the usual rule (some key of the new policy must be live).
+        CutawayVault.Policy memory p = _policyWithLimit(3 ether);
+        _propose(p);
+        assertEq(vault.recoveryKeys(), 0);
+        _breakLattice(address(1));
+        vm.warp(block.timestamp + 1 days);
+        vault.applyPolicy(p);
+        assertEq(vault.dailyLimit(address(0)), 3 ether);
+    }
+
     function _assertReserveAloneCannotChangePolicy(CutawayVault.Policy memory p) internal {
         bytes32 id = _id();
         bytes memory m = vault.policyMessage(vault.policyHash(p), id, deadline);

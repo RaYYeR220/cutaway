@@ -28,8 +28,9 @@ import {Strings} from "@openzeppelin/contracts/utils/Strings.sol";
 ///           the vault on its own. No transaction on the vault is needed for that to happen.
 ///         - If every group is cut away, nothing moves.
 ///
-///         Every signed text carries an id the signer picks (any unused 32 bytes) and a deadline.
-///         An action uses up only its own id, so a signature made for another id stays valid
+///         Every signed text carries an id the signer picks (any 32 bytes) and a deadline, and can
+///         be used once: the vault records the hash of each text it acts on. Nothing another key
+///         signs can use up a text the owner signed, so a signature made in advance stays valid
 ///         whatever else happens in the vault in the meantime.
 ///
 ///         Anyone may submit a signed action (a relayer, a bot, the owner); authority comes only
@@ -61,7 +62,9 @@ contract CutawayVault is ReentrancyGuard {
         uint64 recoveryDelay;
     }
 
+    /// @notice Every loop over keys or limited assets is bounded by these two caps.
     uint256 public constant MAX_MODULES = 4;
+    uint256 public constant MAX_ASSETS = 8;
     uint64 public constant MAX_POLICY_DELAY = 30 days;
     /// @notice A single key can never take a vault over faster than this.
     uint64 public constant MIN_RECOVERY_DELAY = 1 hours;
@@ -75,6 +78,9 @@ contract CutawayVault is ReentrancyGuard {
     uint64 public policyDelay;
     address public factory;
     uint64 public recoveryDelay;
+    /// @notice For a pending recovery: the keys whose signatures queued it (bit i = key i). The
+    ///         recovery applies only while at least one of them still counts.
+    uint8 public recoveryKeys;
     bytes32 public pendingPolicyHash;
     uint64 public pendingPolicyEta;
     /// @notice True when the pending change is a recovery rather than a normal policy change.
@@ -105,6 +111,7 @@ contract CutawayVault is ReentrancyGuard {
     error Expired();
     error Frozen();
     error IdUsed();
+    error RecoveryVoided();
     error NotAuthorised();
     error SignatureCount();
     error NoPendingPolicy();
@@ -176,6 +183,8 @@ contract CutawayVault is ReentrancyGuard {
     /// @dev Limits run by UTC calendar day (block.timestamp / 1 days), not by a rolling 24-hour
     ///      window. The whole limit is available again at 00:00 UTC, so one key can spend a day's
     ///      limit just before midnight and the next day's just after.
+    ///      Cannot underflow: once `spent` reaches the limit (withdrawals above it, signed by every
+    ///      live group, count too) the answer is 0. `spentOn` grows with checked arithmetic.
     function remainingToday(address asset) public view returns (uint256) {
         uint256 limit = dailyLimit[asset];
         uint256 spent = spentOn[asset][block.timestamp / 1 days];
@@ -227,6 +236,9 @@ contract CutawayVault is ReentrancyGuard {
     // ------------------------------------------------------------ writes
 
     /// @notice Moves `amount` of `asset` to `to`. `sigs[i]` is the signature of key i (empty = none).
+    /// @dev Checks, then effects, then the transfer, under `nonReentrant`. Both transfer paths
+    ///      check their result: native QOR reverts with `TransferFailed` if the call fails, and
+    ///      SafeERC20 reverts on a revert or a `false` return.
     function withdraw(address asset, address to, uint256 amount, uint64 deadline, bytes32 id, bytes[] calldata sigs)
         external
         nonReentrant
@@ -234,7 +246,7 @@ contract CutawayVault is ReentrancyGuard {
         bytes memory message = withdrawMessage(asset, to, amount, id, deadline);
         _use(deadline, message);
         bool aboveLimit = amount > remainingToday(asset) || dailyLimit[asset] == 0;
-        (uint8 signed, uint8 live) = _authorise(message, sigs);
+        (uint8 signed, uint8 live,) = _authorise(message, sigs);
         if (aboveLimit ? signed != live : signed == 0) revert NotAuthorised();
 
         spentOn[asset][block.timestamp / 1 days] += amount;
@@ -262,7 +274,7 @@ contract CutawayVault is ReentrancyGuard {
         bytes32 h = policyHash(policy);
         bytes memory message = policyMessage(h, id, deadline);
         _use(deadline, message);
-        (uint8 signed, uint8 live) = _authorise(message, sigs);
+        (uint8 signed, uint8 live,) = _authorise(message, sigs);
         if (signed != live) revert NotAuthorised();
         _checkNewKeys(policy, message, newSigs);
 
@@ -271,6 +283,7 @@ contract CutawayVault is ReentrancyGuard {
         pendingPolicyEta = eta;
         pendingIsRecovery = false;
         recoverySigners = 0;
+        recoveryKeys = 0;
         emit PolicyProposed(h, eta, id);
     }
 
@@ -291,7 +304,7 @@ contract CutawayVault is ReentrancyGuard {
         bytes32 h = policyHash(policy);
         bytes memory message = recoveryMessage(h, id, deadline);
         _use(deadline, message);
-        (uint8 signed,) = _authorise(message, sigs);
+        (uint8 signed,, uint8 keys) = _authorise(message, sigs);
         if (signed == 0) revert NotAuthorised();
         _checkNewKeys(policy, message, newSigs);
 
@@ -300,17 +313,23 @@ contract CutawayVault is ReentrancyGuard {
         pendingPolicyEta = eta;
         pendingIsRecovery = true;
         recoverySigners = signed;
+        recoveryKeys = keys;
         emit RecoveryProposed(h, eta, signed, id);
     }
 
-    /// @notice Applies the queued policy once its delay has passed. Anyone may call it. Refused
-    ///         while no key of the new policy is live, so a policy cut away during its delay never
-    ///         freezes the vault.
+    /// @notice Applies the queued policy once its delay has passed. Refused while no key of the
+    ///         new policy is live, so a policy cut away during its delay never freezes the vault.
+    ///         A recovery is also refused once every key that signed it has been cut away: a
+    ///         proven break voids that algorithm's past signatures as well as its new ones.
+    /// @dev Anyone may call it, by design: the policy was fixed by its hash when it was queued,
+    ///      so the caller picks only the moment (after the delay), never the content. Running it
+    ///      first or later changes nothing.
     function applyPolicy(Policy calldata policy) external nonReentrant {
         bytes32 h = pendingPolicyHash;
         if (h == bytes32(0)) revert NoPendingPolicy();
         if (policyHash(policy) != h) revert PolicyMismatch();
         if (block.timestamp < pendingPolicyEta) revert TooEarly();
+        if (pendingIsRecovery && !_anySignerLive(recoveryKeys)) revert RecoveryVoided();
         if (!_anyLive(policy.modules)) revert Frozen();
         _clearPending();
         _setPolicy(policy);
@@ -326,7 +345,7 @@ contract CutawayVault is ReentrancyGuard {
         if (h == bytes32(0)) revert NoPendingPolicy();
         bytes memory message = cancelMessage(h, id, deadline);
         _use(deadline, message);
-        (uint8 signed, uint8 live) = _authorise(message, sigs);
+        (uint8 signed, uint8 live,) = _authorise(message, sigs);
         bool ok = pendingIsRecovery ? (signed & ~recoverySigners) != 0 : signed == live;
         if (!ok) revert NotAuthorised();
         _clearPending();
@@ -347,9 +366,14 @@ contract CutawayVault is ReentrancyGuard {
     }
 
     /// @dev Checks `sigs` against the current keys. Keys of a broken algorithm are skipped entirely;
-    ///      a family that reverts counts as no signature. Returns the groups that produced a valid
-    ///      signature and the groups that are live, as MAIN_BIT | RESERVE_BIT masks.
-    function _authorise(bytes memory message, bytes[] calldata sigs) private returns (uint8 signed, uint8 live) {
+    ///      a family that reverts counts as no signature (fail closed). Returns the groups that
+    ///      produced a valid signature and the groups that are live, as MAIN_BIT | RESERVE_BIT
+    ///      masks, and the keys that produced them (bit i = key i). The loop runs over at most
+    ///      MAX_MODULES keys.
+    function _authorise(bytes memory message, bytes[] calldata sigs)
+        private
+        returns (uint8 signed, uint8 live, uint8 keys)
+    {
         uint256 n = _modules.length;
         if (sigs.length != n) revert SignatureCount();
         for (uint256 i; i < n; ++i) {
@@ -359,7 +383,10 @@ contract CutawayVault is ReentrancyGuard {
             live |= bit;
             if (sigs[i].length == 0 || (signed & bit) != 0) continue;
             try m.family.verify(m.key, message, sigs[i]) returns (bool ok) {
-                if (ok) signed |= bit;
+                if (ok) {
+                    signed |= bit;
+                    keys |= uint8(1) << i;
+                }
             } catch {}
         }
         if (live == 0) revert Frozen();
@@ -387,17 +414,26 @@ contract CutawayVault is ReentrancyGuard {
         return false;
     }
 
+    /// @dev Whether any key in `keys` (bit i = key i) still counts.
+    function _anySignerLive(uint8 keys) private view returns (bool) {
+        for (uint256 i; i < _modules.length; ++i) {
+            if ((keys >> i) & 1 == 1 && !registry.isBroken(_modules[i].family.algorithm())) return true;
+        }
+        return false;
+    }
+
     function _clearPending() private {
         pendingPolicyHash = bytes32(0);
         pendingPolicyEta = 0;
         pendingIsRecovery = false;
         recoverySigners = 0;
+        recoveryKeys = 0;
     }
 
     function _checkPolicy(Policy calldata policy) private pure {
         uint256 n = policy.modules.length;
         if (n == 0 || n > MAX_MODULES) revert BadPolicy();
-        if (policy.assets.length != policy.dailyLimits.length || policy.assets.length > 8) revert BadPolicy();
+        if (policy.assets.length != policy.dailyLimits.length || policy.assets.length > MAX_ASSETS) revert BadPolicy();
         if (policy.policyDelay > MAX_POLICY_DELAY) revert BadPolicy();
         if (
             policy.recoveryDelay < policy.policyDelay || policy.recoveryDelay < MIN_RECOVERY_DELAY
