@@ -5,6 +5,7 @@
 In the drill on QoreChain testnet, three vaults hold the same money and an attacker can forge the owner's lattice signatures: **the workshop vault loses 100%, a vault with no reserve locks 100% away from its owner, a Cutaway vault loses only its daily limit (10%) and the owner recovers the other 90%.** Every step is a real transaction you can open below, or rerun yourself.
 
 - Live app: **https://cutaway-blond.vercel.app** · run the drill: [/drill](https://cutaway-blond.vercel.app/drill) · live canaries: [/registry](https://cutaway-blond.vercel.app/registry)
+- Demo video (2:47): https://youtu.be/lsT2p76WUrY
 - Project page: https://build.qorechain.io/p/cutaway
 - Review in five minutes: [JUDGES.md](JUDGES.md) · every claim and its evidence: [docs/CLAIMS.md](docs/CLAIMS.md) · threat model: [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) · security review, 11 findings and their fixes: [docs/AUDIT.md](docs/AUDIT.md)
 

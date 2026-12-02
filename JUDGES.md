@@ -1,5 +1,7 @@
 # Review Cutaway in five minutes
 
+Prefer to watch first? The 2:47 demo video runs the same drill: https://youtu.be/lsT2p76WUrY
+
 No wallet, no funds, nothing to install for steps 1–3.
 
 ## 1. Run the drill (2 minutes)
