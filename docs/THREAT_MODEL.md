@@ -27,7 +27,7 @@ Can produce ML-DSA-87 signatures for the owner's account key (a lattice break ke
 - Can sign the MAIN group's part. Below the daily limit one live key is enough, so the forger can take **at most the daily limit per day**.
 - Above the limit every live group must sign. The forger has no hash-based key, so larger withdrawals revert with `NotAuthorised`.
 - Cannot change the policy (needs every live group), and cannot cancel a change the owner queued (that also needs every live group). The owner can always drop the lattice key.
-- Can queue a recovery with the MAIN key alone. It waits the recovery delay, and any live reserve key cancels it.
+- Can queue a recovery with the MAIN key alone. It waits the recovery delay, any live reserve key cancels it, and once the lattice break is proven it can no longer apply at all.
 - Can rotate the account's key on chain (rotation is authorised by the old key). That changes nothing in the vault: the MAIN module is pinned to the hash of the public key it was created with, and the owner's original key keeps working.
 - Each signed text carries its own id and is used up by its hash, not by the id, so the forger's own actions never invalidate a signature the owner has already made, even when the forger copies the owner's id.
 - **Outcome: loss bounded by the daily limit until the break is proven or the owner acts, provided the owner cancels a hostile recovery within the recovery delay.** Tested by `invariant_lossBoundedByDailyLimit`, `invariant_keysNeverHandedToTheAttacker` and the drill's "silent" step.
@@ -75,6 +75,7 @@ The SLH-DSA-SHA2-256s reserve is checked by a CosmWasm contract on the Native la
 | Every key proves possession at creation and in policy changes | `CutawayFactory.createVault`, `proposePolicy`, `proposeRecovery` | any key fails to sign |
 | Policy changes wait `policyDelay`; only every live group cancels | `proposePolicy`, `cancelPolicy` | — |
 | Recoveries (one key) wait `recoveryDelay`; a live key of a group that did not sign cancels | `proposeRecovery`, `cancelPolicy` | — |
+| A recovery whose signing keys were all cut away during the delay never applies | `applyPolicy`, `recoveryKeys` | every signer's algorithm is broken |
 | A policy with no live key is never applied | `applyPolicy` | every key of the new policy is cut away |
 | Replay protection: vault, id, deadline and chain id in every signed text; each text is used once, by its hash | `withdrawMessage`, `policyMessage`, `recoveryMessage`, `cancelMessage`, `used` | text already used, deadline passed |
 | Inactive precompile or bridge returns empty or malformed data | `QorePrecompiles` bounds-checked parsing | treated as "not verified" / "not usable" |

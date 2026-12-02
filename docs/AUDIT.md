@@ -6,7 +6,25 @@ Before the final deployment we reviewed our own contracts and relayer the way an
   - `contracts/src`: CutawayVault, CutawayFactory, BreakRegistry, CutawayRouter, DrillKit, QorePrecompiles, the five signature families and the SLH-DSA-SHA2-128s verifier;
   - the relayer in `services/relayer`.
 - **Before:** commit `890416b` gave 15 failing PoCs and 5 passing safety checks.
-- **After:** commits `458b01f` (relayer), `366eab2` (contracts) and `12ce236` (app, relayer, redeploy). All 145 tests and 4 invariants pass, and the contracts on QoreChain testnet are the fixed ones (`deployments/diana.json`).
+- **After:** commits `458b01f` (relayer), `366eab2` (contracts) and `12ce236` (app, relayer, redeploy), then `85364c4` after the QoreChain QCAI audit below. All 148 tests and 4 invariants pass, and the contracts on QoreChain testnet are the fixed ones (`deployments/diana.json`).
+
+## QoreChain QCAI audit
+
+We ran the bundle of core contracts (`CutawayVault`, `CutawayFactory`, `BreakRegistry`, `CutawayRouter`, `QorePrecompiles`, the five signature families and their interfaces) through QoreChain's AI auditor twice: once on the code above, and again after acting on its findings.
+
+| Stage | Score | Findings | Report |
+|---|---|---|---|
+| 1 | 82/100 | 1 High, 2 Medium, 1 Low, 1 Info | [docs/audit/qcai-stage1.pdf](audit/qcai-stage1.pdf) |
+
+What we did with each stage 1 finding:
+
+| Finding | Verdict | Action |
+|---|---|---|
+| High: privilege escalation through the recovery mechanism (`proposeRecovery`, `cancelPolicy`) | **Partly valid.** A single key can queue a recovery by design (A4b in the threat model). It waits `recoveryDelay`, and a live key of the other group cancels it. The real gap was narrower: a recovery signed only by keys whose algorithm was proven broken during the delay still applied. | Fixed in `85364c4`. The vault records which keys signed a recovery, and `applyPolicy` reverts with `RecoveryVoided` once all of them are cut away. Tests: `test_recoveryVoidedWhenItsSigningAlgorithmBreaks`, `test_reserveRecoveryStillAppliesAfterLatticeBreak`, `test_normalChangeIsNotSubjectToRecoveryCheck`. |
+| Medium: overflow in the daily-limit calculation (`remainingToday`) | **Not an issue.** `spent >= limit ? 0 : limit - spent` cannot underflow, and `spentOn` grows with checked arithmetic. | Documented in the NatSpec. |
+| Medium: unchecked return values in `withdraw` | **Not an issue.** The native transfer checks `ok` and reverts with `TransferFailed`; ERC-20 transfers go through SafeERC20. State is written before the transfer, under `nonReentrant`. | Documented in the NatSpec. |
+| Low: unbounded loop in `_authorise` | **Not an issue.** `_checkPolicy` caps a policy at `MAX_MODULES` = 4 keys and `MAX_ASSETS` = 8 limited assets. | The asset cap became a named constant; both caps are documented. |
+| Info: front-running `applyPolicy` | **By design.** The policy was fixed by its hash when it was queued, so whoever calls `applyPolicy` chooses only the moment after the delay, never the content. | Documented in the NatSpec. |
 
 ## Findings and fixes
 
@@ -39,7 +57,7 @@ Before the final deployment we reviewed our own contracts and relayer the way an
 
 - **Recovery trades safety for liveness.** A thief holding one group can queue a recovery. It takes effect unless the owner's other group cancels it within the recovery delay. The app sets that delay to seven times the policy delay.
 - **Some recoveries cannot be cancelled.** One signed by both groups cannot be cancelled, since only the owner holds both. The group that signed a recovery cannot cancel it either, but the owner can replace it with a normal change.
-- **A recovery can outlive its signer.** If it was signed only by a group that is later cut away by a proven break, it still applies after the delay unless the other group cancels it. Blocking it at apply time would also block an owner who really lost the other group.
+- **A recovery dies with its signer.** A recovery signed only by keys whose algorithm is later proven broken never applies. An owner who lost the reserve and whose lattice key is then broken is left with a frozen vault rather than one handed to whoever forged the lattice signature.
 - **The vault index only knows the keys present at creation.** A MAIN key added later by a policy change does not list the vault under `vaultsByKey`.
 - **MAIN signatures are 7,219 bytes,** because the public key travels with each one. That costs about 41k gas of calldata per signature, and in return `verify` makes no registry call.
 - **Drill registries are open.** Anyone can create a drill registry, and the router forwards calls to it. The caller pays the gas, and no value moves.

@@ -1,116 +1,116 @@
 {
   "drill": {
     "id": 0,
-    "registry": "0x3845C8Ac3C9AdF88Eb2F6be64EB6ADb112DA6808",
-    "control": "0x4724303D26C9D4dBE499e16F4c5663D543210c52",
-    "mainOnly": "0x94912a250dAdD9d1Bc42bC13f3C5f0A414E7889c",
-    "cutaway": "0xFe2aCc55476Fd9D88178A32dD6D7386F15CB203d",
+    "registry": "0x4b4454EDF6b36d11f520833e5A1c79d03385CF05",
+    "control": "0x7E8770A001d6cf415E70b2634355dBB3f3F0Fc14",
+    "mainOnly": "0x75Bb902fd1624Bf4586D7D620adE855E81393e09",
+    "cutaway": "0xd9bcdC5cfce70D6872d93b1041ed4877434368C5",
     "funded": "0.2",
     "reserveSet": "slh128s",
     "steps": {
       "silent": {
-        "at": "2026-12-01T18:38:12.687Z",
+        "at": "2026-12-02T15:19:38.710Z",
         "txs": [
           {
             "label": "A · workshop vault, forged lattice signature",
-            "hash": "0xea32161dacbbd0cfff60e50ed75d9db7185c3153cf4281cefa900082bb195493",
+            "hash": "0x5c2e320f9c01de1cabb795e5e441373d39e5a281b08fc688da9c0b0975cf76ba",
             "status": "success",
-            "gasUsed": "247445",
-            "block": "11102494",
-            "url": "https://explore.qore.network/tx/0xea32161dacbbd0cfff60e50ed75d9db7185c3153cf4281cefa900082bb195493"
+            "gasUsed": "247337",
+            "block": "11153496",
+            "url": "https://explore.qore.network/tx/0x5c2e320f9c01de1cabb795e5e441373d39e5a281b08fc688da9c0b0975cf76ba"
           },
           {
             "label": "C · Cutaway, everything with the forged key",
-            "hash": "0x590de06185888bd93874ab68a990eb6847c455d81b62a3cad21700ef44148ec1",
+            "hash": "0xa580ea193014de0aef7361826f9e85fb1f84abe2f0c637523fde5294a5f1adf2",
             "status": "reverted",
             "reason": "NotAuthorised",
             "gasUsed": "750000",
-            "block": "11102496",
-            "url": "https://explore.qore.network/tx/0x590de06185888bd93874ab68a990eb6847c455d81b62a3cad21700ef44148ec1"
+            "block": "11153498",
+            "url": "https://explore.qore.network/tx/0xa580ea193014de0aef7361826f9e85fb1f84abe2f0c637523fde5294a5f1adf2"
           },
           {
             "label": "C · Cutaway, the daily allowance",
-            "hash": "0x90cd7df266b0a5603d182fc84f1c7edfd90a9181798ce3b0ab1fab86ea54e5ff",
+            "hash": "0x01498411490b7df6fcb956a7f8879251577d18e4929b6bb0227a0bd6cee4cd8c",
             "status": "success",
-            "gasUsed": "424410",
-            "block": "11102498",
-            "url": "https://explore.qore.network/tx/0x90cd7df266b0a5603d182fc84f1c7edfd90a9181798ce3b0ab1fab86ea54e5ff"
+            "gasUsed": "424455",
+            "block": "11153500",
+            "url": "https://explore.qore.network/tx/0x01498411490b7df6fcb956a7f8879251577d18e4929b6bb0227a0bd6cee4cd8c"
           }
         ]
       },
       "prove": {
-        "at": "2026-12-01T18:38:15.795Z",
+        "at": "2026-12-02T15:19:42.711Z",
         "txs": [
           {
             "label": "Proof of break: forged signature for the ML-DSA-87 canary",
-            "hash": "0x071757c294ace724bae4a932b1d492753eb7f4d71e80718693a4846442c090db",
+            "hash": "0xd888afd807c45ac7d6c4e6a256e4ae8043739875356bd35d3677938818f8d44a",
             "status": "success",
-            "gasUsed": "926811",
-            "block": "11102500",
-            "url": "https://explore.qore.network/tx/0x071757c294ace724bae4a932b1d492753eb7f4d71e80718693a4846442c090db"
+            "gasUsed": "927677",
+            "block": "11153503",
+            "url": "https://explore.qore.network/tx/0xd888afd807c45ac7d6c4e6a256e4ae8043739875356bd35d3677938818f8d44a"
           }
         ]
       },
       "after": {
-        "at": "2026-12-01T18:38:22.845Z",
+        "at": "2026-12-02T15:19:48.490Z",
         "txs": [
           {
             "label": "B · no reserve, forged key after the proof",
-            "hash": "0x1c99676388fe015bbe82cd70c0e64bce8a6a579cdf0e6ab0929bc6047e3a7ea8",
+            "hash": "0x5a4649376a5a08db8cc23d3aeee21e72cfcd54697d753a585a94e35127c0278f",
             "status": "reverted",
             "reason": "Frozen",
             "gasUsed": "750000",
-            "block": "11102503",
-            "url": "https://explore.qore.network/tx/0x1c99676388fe015bbe82cd70c0e64bce8a6a579cdf0e6ab0929bc6047e3a7ea8"
+            "block": "11153505",
+            "url": "https://explore.qore.network/tx/0x5a4649376a5a08db8cc23d3aeee21e72cfcd54697d753a585a94e35127c0278f"
           },
           {
             "label": "C · Cutaway, forged key after the proof",
-            "hash": "0x0d22ad6acb3baa4c9a0ce0e6298eed5b9a64d440e3ef5bc1b0c3616dc8eea5a5",
+            "hash": "0x0b4252f1446194c6b9e1c1cbb96def8eb4bde6a774a83511933b081e4d87e2cb",
             "status": "reverted",
             "reason": "NotAuthorised",
             "gasUsed": "750000",
-            "block": "11102505",
-            "url": "https://explore.qore.network/tx/0x0d22ad6acb3baa4c9a0ce0e6298eed5b9a64d440e3ef5bc1b0c3616dc8eea5a5"
+            "block": "11153507",
+            "url": "https://explore.qore.network/tx/0x0b4252f1446194c6b9e1c1cbb96def8eb4bde6a774a83511933b081e4d87e2cb"
           }
         ]
       },
       "rescue": {
-        "at": "2026-12-01T18:38:32.996Z",
+        "at": "2026-12-02T15:20:00.639Z",
         "txs": [
           {
             "label": "C · owner moves everything with the reserve key",
-            "hash": "0x2c731d6e0ec4ddf1f029e622b0f7aa711d185a22a4010b74e2c989a74e17f293",
+            "hash": "0x26ba153c1964bf348b9fd0f8a5d57deffe459cfae126d6091990641d70ddd8ba",
             "status": "success",
-            "gasUsed": "971799",
-            "block": "11102510",
-            "url": "https://explore.qore.network/tx/0x2c731d6e0ec4ddf1f029e622b0f7aa711d185a22a4010b74e2c989a74e17f293"
+            "gasUsed": "956786",
+            "block": "11153512",
+            "url": "https://explore.qore.network/tx/0x26ba153c1964bf348b9fd0f8a5d57deffe459cfae126d6091990641d70ddd8ba"
           },
           {
             "label": "B · owner tries with the only key it has",
-            "hash": "0x748115142a61d3c80592273206094617d0d1cf51487e0ede3b6a8c5c22c89b79",
+            "hash": "0xedec9800ff6b8e5065be17d5cbefb0d4b63d3eb876ef3f18240f01c365597479",
             "status": "reverted",
             "reason": "Frozen",
             "gasUsed": "750000",
-            "block": "11102512",
-            "url": "https://explore.qore.network/tx/0x748115142a61d3c80592273206094617d0d1cf51487e0ede3b6a8c5c22c89b79"
+            "block": "11153515",
+            "url": "https://explore.qore.network/tx/0xedec9800ff6b8e5065be17d5cbefb0d4b63d3eb876ef3f18240f01c365597479"
           }
         ]
       }
     },
     "setup": [
       {
-        "hash": "0x08db9577b32e7e52b9a92d7d1c78225cfd1df030b0c7949195de9c6b5509a31b",
+        "hash": "0x58a9fd0f8ae3da195afa49cd9154902206c33f53f717ee30e4b912cd06c73209",
         "status": "success",
         "gasUsed": "3869431",
-        "block": "11102480",
-        "url": "https://explore.qore.network/tx/0x08db9577b32e7e52b9a92d7d1c78225cfd1df030b0c7949195de9c6b5509a31b"
+        "block": "11153487",
+        "url": "https://explore.qore.network/tx/0x58a9fd0f8ae3da195afa49cd9154902206c33f53f717ee30e4b912cd06c73209"
       },
       {
-        "hash": "0x0b7d0eec73df4baa57c94b924339e2266bec96c7ecbc85f72b4d997872456c99",
+        "hash": "0x75a8adf23053a566da849b97cd721328dac5c489241afc073a4399fe5f4e062d",
         "status": "success",
-        "gasUsed": "2832612",
-        "block": "11102491",
-        "url": "https://explore.qore.network/tx/0x0b7d0eec73df4baa57c94b924339e2266bec96c7ecbc85f72b4d997872456c99"
+        "gasUsed": "2847712",
+        "block": "11153492",
+        "url": "https://explore.qore.network/tx/0x75a8adf23053a566da849b97cd721328dac5c489241afc073a4399fe5f4e062d"
       }
     ]
   },
@@ -156,5 +156,5 @@
       "modeC": 1
     }
   },
-  "at": "2026-12-01T18:38:33.688Z"
+  "at": "2026-12-02T15:20:01.510Z"
 }

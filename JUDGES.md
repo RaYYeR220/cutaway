@@ -32,7 +32,7 @@ Open **https://cutaway-blond.vercel.app/registry**. Each tile is read from the p
 | `pqcVerify` | `contracts/src/lib/QorePrecompiles.sol` (`mlDsaVerify`), used by `MlDsa87AccountFamily`, `MlDsa87Family` and the ML-DSA-87 canary |
 | `pqcKeyStatus` | `QorePrecompiles.provenMlDsaKey`, used by `MlDsa87AccountFamily` |
 | Two-stage QCAI audit | `docs/AUDIT.md` and `docs/audit/` |
-| Foundry tests | `contracts/test` — 145 tests and 4 invariants, including a regression test for every self-audit finding in `contracts/test/audit` (`forge test`) |
+| Foundry tests | `contracts/test` — 148 tests and 4 invariants, including a regression test for every self-audit finding in `contracts/test/audit` (`forge test`) |
 
 ## Evidence index
 - Every public claim and its evidence tier: [docs/CLAIMS.md](docs/CLAIMS.md)
