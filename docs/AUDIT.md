@@ -12,10 +12,12 @@ Before the final deployment we reviewed our own contracts and relayer the way an
 
 We ran the bundle of core contracts (`CutawayVault`, `CutawayFactory`, `BreakRegistry`, `CutawayRouter`, `QorePrecompiles`, the five signature families and their interfaces) through QoreChain's AI auditor twice: once on the code above, and again after acting on its findings.
 
-| Stage | Score | Findings | Report |
-|---|---|---|---|
-| 1 | 82/100 | 1 High, 2 Medium, 1 Low, 1 Info | [docs/audit/qcai-stage1.pdf](audit/qcai-stage1.pdf) |
-| 2, after the fixes below | 82/100 | the same five headings, worded more generally | [docs/audit/qcai-stage2.pdf](audit/qcai-stage2.pdf) |
+Both stages used the same setting, Ethereum (EVM/Solidity), so the reports compare directly.
+
+| Stage | Date (UTC) | Score | Findings | Report |
+|---|---|---|---|---|
+| 1 | 2 Dec 2026, 15:08 | 82/100 | 1 High, 2 Medium, 1 Low, 1 Info | [docs/audit/qcai-stage1-2026-12-02.pdf](audit/qcai-stage1-2026-12-02.pdf) |
+| 2, after the fixes below | 2 Dec 2026, 16:08 | 82/100 | the same five headings, worded more generally | [docs/audit/qcai-stage2-2026-12-02.pdf](audit/qcai-stage2-2026-12-02.pdf) |
 
 Stage 2 ran on the code as deployed, after `85364c4`. It raised no new issue, and repeated the five headings of stage 1 as general advice ("ensure that recovery proposals are properly authorized", "add explicit checks for return values"). We checked each one again against the new code; the answers below still hold. Read the score for what it is: a heuristic pass that names the risky areas of a contract (single-key recovery, limit arithmetic, external calls, loops, permissionless calls), not a proof that each one is exploitable. That is why every finding below carries our verdict and the test that backs it.
 
@@ -44,6 +46,20 @@ What we did with each stage 1 finding:
 | F9 | Info | The daily limit resets at UTC midnight, so one key can spend two days' limits within seconds. | Kept as designed and documented in the threat model. | `test_F9_limitRunsByUtcCalendarDay` |
 | F10 | Info | Copying someone's `createVault` call made the creator's own transaction revert and burn its gas. | `createVault` returns the existing vault when it is already deployed. | `test_BUG_F10_copiedCreateVaultMakesCreatorsTxRevert`, `test_existingVaultIsReturned` |
 | R1 | Medium | The relayer could be drained: failing requests went out with an 8–10M gas limit, the rate limit trusted a client-supplied header, and the window re-opened itself. | Every user call is estimated first and never broadcast if it would revert; the refusal reason is decoded and returned. The rate limit uses the address the platform appends. There is a cap of 20 drills an hour for everyone together, and a daily budget. | relayer, `services/relayer/src/server.ts` |
+
+## Post-quantum design: where the PQC precompiles are called
+
+The EVM audit setting does not score quantum readiness, so here is the map. Every call goes through `contracts/src/lib/QorePrecompiles.sol`. Its wrappers never revert: an inactive precompile, a short answer or a malformed answer reads as "not verified" or "not usable".
+
+| Precompile | Called from | What it protects | Tests |
+|---|---|---|---|
+| `pqcVerify` (0x…0a01), ML-DSA-87 | `MlDsa87AccountFamily.verify` via `QorePrecompiles.mlDsaVerify` | Every action the MAIN group signs: withdrawals, policy changes, recoveries, cancels and vault creation. The signature covers the vault's own text, in the QoreX format `qorechain-msg-v1\|<chain>\|` + text. It must come with the exact public key the vault pinned (keccak256), so rotating the account key on chain cannot move the vault to another key. | `test_mainSignatureMustCarryThePinnedKey`, `test_onChainRotationDoesNotMovePinnedMainKey`, `test_ownerAccountMustSign`, `test_BUG_F2_mainKeyHolderRotatesAccountAndEvictsOwnerForever`, `test_BUG_F6c_accountFamilyRevertsInsteadOfFalse` |
+| `pqcVerify` (0x…0a01), ML-DSA-87 | `MlDsa87Family.verify` (raw key), used by `BreakRegistry.claim` for the lattice canary | Proof of a lattice break. Nobody holds a secret for the canary key, which is expanded from a published phrase, so the chain's own verifier accepting a signature for it is the proof. From that block, every vault stops counting ML-DSA-87 keys. | `test_validForgeryBreaksAlgorithmAndPaysBounty`, `test_invalidProofReverts`, `test_proofIsBoundToClaimant`, `testFuzz_randomProofNeverBreaks`, `test_canaryWithRealVerifierRejectsHonestSignatureOfOtherKey`, `test_latticeBreakCutsAwayMainKey`; on chain, the drill's "prove" step |
+| `pqcKeyStatus` (0x…0a02) | `MlDsa87AccountFamily.checkKey` via `QorePrecompiles.provenMlDsaKey` | Binding a MAIN key when a vault is created, when a policy changes and when a recovery is queued. The account's registered key must be ML-DSA-87 (algorithm 1) with proof of possession, and its hash must equal the pin. A key the account does not hold, or holds without proof of possession, is refused. | `test_keyWithoutProofOfPossessionCannotBeBound`, `test_cannotPinAKeyTheAccountNoLongerHolds`, `test_keyTheFamilyRejectsIsRefused`, `test_newKeyMustProvePossession` |
+| SHA-256 (0x02) | `SlhDsaSha2_128s` (the in-EVM SLH-DSA verifier) via `SlhDsaSha2_128sFamily` | The hash-based RESERVE group, which does not rely on lattices at all. It is what still moves money after a lattice break. | NIST ACVP 28/28, `test/slh/*`, `test_afterLatticeBreakReserveAloneMovesEverything`, `test_reserveRecoveryStillAppliesAfterLatticeBreak` |
+| cross-VM bridge (0x…0901) | `SlhDsaNativeFamily` (the SLH-DSA-SHA2-256s reserve, checked on the Native lane) and `BreakRegistry._mirror` (break receipts) | A category 5 hash-based reserve, and a receipt of every break on the Native lane. Both fail closed when the bridge refuses. | `test_hashCanaryOnNativeLane`, `test_mirrorWritesNativeReceipt`, `test_breakStandsEvenIfNativeLaneRefuses`, `test_BUG_F6a_malformedBridgeReplyBlocksProvenBreak`, `test_BUG_F6b_nativeFamilyRevertsInsteadOfFalse` |
+
+Measured on diana: one ML-DSA-87 check through `pqcVerify` costs 312,260 gas, and one SLH-DSA-SHA2-128s check in Solidity 845,849 (`results/onchain-gas.json`).
 
 ## Checked and found safe
 
